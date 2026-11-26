@@ -442,7 +442,8 @@ import { createPackDossier } from './lib/packdossier.js'
   })
 
   // ---------- 选中 ----------
-  function select(folder) {
+  // then='open'：档案页画完立刻替用户点一次「开这一局」（书库卡片上的主按钮用）。
+  function select(folder, then) {
     var hit = state.cases.filter(function (c) { return c.folder === folder })[0]
     if (!hit) return
     state.active = hit
@@ -458,6 +459,10 @@ import { createPackDossier } from './lib/packdossier.js'
         if (!j || !j.ok) throw new Error((j && j.error) || '读取失败')
         if (j.case.kind === 'pack') renderPack(j.case)
         else renderCase(j.case)
+        if (then === 'open') {
+          var ob = $('btn-open')
+          if (ob) ob.click()
+        }
       })
       .catch(function (e) { toast('读不出这本：' + e.message) })
   }
@@ -486,10 +491,13 @@ import { createPackDossier } from './lib/packdossier.js'
         state.root = j.dir
         state.cases = j.cases || []
         renderLibSelect()
-        var wanted = keepActive && state.active ? state.active.folder : (state.cases[0] && state.cases[0].folder)
-        if (state.roots.length > 1) state.filter = state.filter
+        // 进页面先落在「书库首页」（卡片网格），不自动选中第一本 —— 只有刷新/换书库要保留当前这本，
+        // 或者外面用 ?case= 深链点名时才进档案页。
+        var wanted = keepActive && state.active ? state.active.folder : null
         renderChips()
         renderList()
+        // 没有要打开的档案页就回到书库首页（换书库时 state.active 已被清空，这里把旧档案页收起来）
+        document.body.classList.toggle('is-detail', !!wanted)
         if (state.cases.length === 0) {
           state.active = null
           $('dossier').innerHTML = '<article class="empty"><p class="empty-k">这个书库还是空的</p><p class="empty-l">' +

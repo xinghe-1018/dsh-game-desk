@@ -280,7 +280,7 @@ export function createPackDossier(deps) {
     }
     $('dossier').innerHTML =
       '<div class="dossier-inner">' +
-        '<button class="backlink" type="button">← 返回列表</button>' +
+        '<button class="backlink" type="button">← 书库</button>' +
         '<div class="eyebrow">case ' + esc(caseNo(c, state.root, state.cases)) + (c.victim ? ' · 死者 ' + esc(c.victim) : '') + (imported ? ' · 导入本' : '') + '</div>' +
         '<h1 class="title">' + esc(c.title) + '</h1>' +
         '<div class="tags">' + tags + '</div>' +
@@ -395,7 +395,7 @@ export function createPackDossier(deps) {
 
     $('dossier').innerHTML =
       '<div class="dossier-inner">' +
-        '<button class="backlink" type="button">← 返回列表</button>' +
+        '<button class="backlink" type="button">← 书库</button>' +
         '<div class="eyebrow">pack · ' + (c.players ? esc(playersText(c.players)) + '本 · ' : '') + c.files.length + ' 个文件</div>' +
         '<h1 class="title">' + esc(c.title) + '</h1>' +
         '<div class="tags"><span class="tag">资料夹</span>' +
