@@ -1,0 +1,42 @@
+/* 案卷台 · 纸墨档案（Direction A）— 设计令牌唯一真源
+ * 亮色暖纸 + 墨色 + 印泥红 + 松绿；暗色为「墨夜案卷」变体。
+ * 字体一律系统栈（见 typography.css），不引外部字体。 */
+:root {
+  --paper: #f3ede1;
+  --paper-2: #ece3d3;
+  --paper-3: #e3d8c4;
+  --card: #faf6ec;
+  --ink: #1c1812;
+  --ink-2: #46403a;
+  --muted: #7a7060;
+  --rule: rgba(28, 24, 18, 0.14);
+  --rule-soft: rgba(28, 24, 18, 0.07);
+  --stamp: #a63a2b;
+  --stamp-soft: rgba(166, 58, 43, 0.1);
+  --accent: #1f3d34;
+  --gold: #8a6d1f;
+  /* 类型印章色：推理=松绿 / 情感=赭金 / 恐怖=印泥红 */
+  --ded: #1f3d34;
+  --emo: #8a6d1f;
+  --hor: #a63a2b;
+  --shadow: 0 1px 0 rgba(28, 24, 18, 0.05), 0 18px 40px -28px rgba(28, 24, 18, 0.5);
+}
+html[data-theme="dark"] {
+  --paper: #15130e;
+  --paper-2: #1c1913;
+  --paper-3: #24201a;
+  --card: #1e1a13;
+  --ink: #efe7d6;
+  --ink-2: #cfc5b2;
+  --muted: #918876;
+  --rule: rgba(239, 231, 214, 0.16);
+  --rule-soft: rgba(239, 231, 214, 0.07);
+  --stamp: #c6553f;
+  --stamp-soft: rgba(198, 85, 63, 0.14);
+  --accent: #86ab98;
+  --gold: #c9a55e;
+  --ded: #86ab98;
+  --emo: #c9a55e;
+  --hor: #c6553f;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 22px 48px -30px #000;
+}

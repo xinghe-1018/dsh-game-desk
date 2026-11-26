@@ -307,7 +307,7 @@ export function createRoombar(deps) {
   function rbLanBind() {
     var lb = $('rb-lan')
     if (!lb) return
-    lb.addEventListener('click', function () { $('lan-sheet').hidden = false; loadLan(); loadTunnel(); deps.loadRemote() })
+    lb.addEventListener('click', function () { $('lan-sheet').show(); loadLan(); loadTunnel(); deps.loadRemote() })
   }
   // 「开房」= 起公网隧道。和「房间设置 → 局域网弹层 → 公网隧道」是同一个开关（tunnelSet({enabled:true})），
   // 所以两处的状态天然一致：那边拨开、这边也显示已开房。别在这里另写 fetch。

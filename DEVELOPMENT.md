@@ -1486,6 +1486,84 @@ web/*.css            1762 行（style 721 / library 670 / arcade 213 / table 158
 - 不把大纲写进 `case.yml`：它是「一次生成、可重生成」的缓存，材料一变 `stale` 就提示重排，不污染本子本身。
 - 不让玩家视角「看个大概」：真相口径就在卡里，做模糊展示只会误导，直接锁住更诚实。
 
+## 换字体、右上角改胶囊（2026-11-21 22:45，m02430）
+
+用户原话（m02430）：「剧本杀:右上角的内容做成胶囊；现在的字体AI味道太重，换用一些其他的字体，黑体或者苹果官网那种字体」
+
+- **字**：以前 `--serif` 是 `"Noto Serif SC", "Source Han Serif SC", "Songti SC", …`，标题、正文、卡片全是宋体——就是那种「AI 排版」默认味。新增 `web/typography.css`（`web/index.html:11` 在四个样式之后加载），把 `--serif` 这个名字保留、值换成系统黑体栈：`-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", sans-serif`；`--sans` 同步；`--mono` 从 JetBrains Mono 换成 `"SF Mono", "SFMono-Regular", ui-monospace, "Cascadia Mono", …`。不引 webfont：系统字体零下载，中文落苹方/雅黑、西文落 SF/Segoe。
+- **为什么保留 `--serif` 不重命名**：四个 CSS 里有 90+ 处 `var(--serif)`，改名要全量替换，收益只有「名字好听」。文件头注释写清它现在是黑体栈即可。
+- **字距**：黑体比宋体紧，`body` 加 `letter-spacing: -0.004em`；大标题（`.brand-name`/`.empty-k`/`.sheet-card h2`/`.ar-bar h2`/`.mr-title`/`.tbl-id b`/`.actdoc-head b`/`.flow-head b`/`.verdict b`/`.roombar .rb-title`）把 0.1–0.16em 收到 0～0.01em，否则「案 卷 台」会被拉散。
+- **胶囊**：`.topbar-tools .ghost`（导入剧本 / 导入内容 / 局域网 / 打开文件夹 / 新建本子）与 `.tbl-tools .ghost`（上一幕 / 下一幕 / 玩家视角 / 游戏厅 / 交给 AI 主持 / 收桌）统一 `border-radius: 999px`、纸色底 + 细边 + 1px 投影，hover 加深并抬 1px；主按钮填色——「导入剧本」墨色、对局室「交给 AI 主持」印泥色，其余保持纸色描边。`.room-switch`（剧本杀 / 游戏厅）与房间条 `.rb-acts .ghost` 一起收圆，免得右上角一半直角一半胶囊。
+- **实测**（真 Edge 1440×980 打 live 宿主）：`.topbar-tools .ghost` 5 个全是 `999px`，`#btn-import-case` 背景 `rgb(26, 23, 16)`、字色纸白；`.tbl-tools .ghost` 6 个 `999px`，`#tbl-send` 背景 `rgb(166, 58, 43)`；对局室 8 个页签照旧；`pageerror` 0；390 宽下胶囊自动换行、不溢出。
+- **没做的事**：等宽小标签（`CASE 01`、`书库`、`席位` 这些 9–10px 大写）没有换成黑体——它们是「档案编号」的视觉语言，换成正文体会丢掉层级；如果还嫌「技术味」，下一轮再收。
+
+### 对局室右上角：六颗胶囊收成一颗，点开才是菜单（2026-11-21 23:30，m02551）
+
+用户原话（m02551，配图是那六颗胶囊）：「把这些内容做成一个胶囊就可以，点开再有里面的内容」。
+
+- **改成什么**：`.tbl-tools` 里只留 `#tbl-menu` 一颗胶囊，文字是当前状态「第 N 幕 · 玩家视角 / 主持视角」，右边一个小三角；点开 `#tbl-menu-pop`（绝对定位、右对齐、16px 圆角、纸色浮层）才有内容：`上一幕 ｜ 第 N 幕 ｜ 下一幕`、「切到玩家视角 / 切到主持视角」（**这一行写的是动作，不是状态**——状态在胶囊上已经写了）、「去游戏厅」、「交给 AI 主持」（印泥色主行）、「收桌」（印泥色描边）。
+- **为什么还留 id**：菜单里每一项仍用 `tbl-prev/tbl-next/tbl-mode/tbl-send/tbl-back/tbl-act` 这些旧 id，原有绑定（`step`/`setMode`/`sendToAgent`/`close`）一行没改，只换了外壳；`paintChrome()` 多更新一处 `#tbl-menu-l`，并继续更新 `#tbl-act` 与 `#tbl-mode` 的文案。
+- **关闭时机**：点胶囊切换；点菜单里任何一项后 `setTimeout(…, 0)` 收起（收桌会整棵换掉 DOM，先收再走）；点外面靠 document 上捕获阶段的 `pointerdown`（`TMENU_OUT`），`close()` 里 `tmClose()` 顺手摘掉这个监听，免得收桌后还挂着全局监听。
+- **样式**：`table.css` 新增 `.tbl-tools{position:relative}`、`.tbl-pop`、`.tm-acts/.tm-b/.tm-now`、`.tm-row`（hover 纸色加深）、`.tm-go`（印泥填色）、`.tm-danger`（印泥描边）；`typography.css` 删掉旧的 `.tbl-tools #tbl-send` 填色规则（那颗按钮已经变成菜单行），胶囊内边距 6×14。
+- **实测**（宿主浏览器 1280×800 直点 live 宿主 53414）：初始胶囊「第 1 幕 · 玩家视角」、浮层 `hidden`；点开后 `aria-expanded=true`、浮层 232px 宽、两行小胶囊 + 四行菜单；点「下一幕」→ `#tbl-act`「第 2 幕」、胶囊「第 2 幕 · 玩家视角」、浮层自动收起；再点「切到主持视角」→ 胶囊「第 2 幕 · 主持视角」、菜单行改成「切到玩家视角」；点正文空白 → 浮层收起；「收桌」→ 对局室整页关掉、回到本子列表；浅色与 `?theme=dark` 各看一遍，深色下浮层底色/描边/印泥行都正常；`node --check` 通过，无 pageerror。
+
+## UI/UX 与前端检查（2026-11-24，m02639）
+
+用 `uiux-toolkit` 的审计口径过了一遍：真 Edge（1280×800 / 390×844 / `?theme=dark`）打 live 宿主，先截图看观感，再用脚本量对比度、触控目标、溢出与几何。脚本在 `~/.dsh/tmp/uiux-{audit,probe,rb,verify}.mjs`，截图在 `~/.dsh/tmp/uiux-audit/`。
+
+### 量出来的问题
+
+- **对比度**：`--muted #7b7263` 在纸底 `#f4eee2` 上是 **4.1:1**，`.case-meta` 落在 `--paper-2` 上只有 **3.72:1** —— 11.5–12px 的小字低于 WCAG AA 的 4.5:1。
+- **触控目标**：`.ghost/.primary.sm` 高 **26px**、`.chip` 26px、`.tbl-tab` 36px、`.seat` 30px；手机上低于 44px 的建议值。
+- **手机页签**：390 宽下 `.tbl-tabs` 内容 414px、可视 362px，第 8 个「资料」被裁掉；虽然可横滑，但没有任何尺寸提示。
+- **手机白板**：`height:58vh`（489px）+ 顶部 425px → 底边 914，超出 844 视口 70px，画布下半截要看滚动。
+- **手机聊天**：`.chat` 空态也占 `min-height:40vh`，把输入框和「说」推到首屏之外。
+- **游戏厅**：7 张玩法卡右上角各挂一颗虚线「＋导入」，和卡内标题抢注意力（截图 03 的噪点主要来自这里）。
+- **字号观感**：`CASE 01`、`书库`、`席位` 这类 9.5–10px 等宽大写标签字距 0.16–0.18em，是「机器编号感」的主要来源（字体换了之后仍然显眼）。
+
+### 这一轮改的 9 处（纯 CSS，刷新即生效）
+
+1. `web/style.css:7`：`--muted: #7b7263` → **`#6b6252`**（暗色主题 `#918876` 不动）。复测全站 `.case-meta/.case-no/.chip/.hint/small/.lbl` 无一处低于 4.5:1。
+2. `web/arcade.css`：`.mode-imp` 默认 `opacity:0; pointer-events:none`，`.mode-wrap:hover / :focus-within` 才浮出（`transition: opacity .14s`）；`@media (hover:none)` 保持常显，手机上仍可点。
+3. `web/table.css` 手机块：`.tbl-tabs` 加 `scroll-snap-type:x proximity; padding-right:16px`；`.tbl-tab` 加 `min-height:38px; font-size:11.5px; scroll-snap-align:start`。
+4. `web/table.css` 新增 `@media (hover:none) and (pointer:coarse)`：`.ghost.sm/.primary.sm` 34px、`.ghost/.primary` 34px、`.seat` 42px、`.clue` 38px、`.tbl-clock` 32px。
+5. `web/table.css` 手机白板：`height: calc(100dvh - 500px); min-height:280px; max-height:520px`（原 `58vh`）。
+6. `web/table.css` 手机聊天：`.chat { min-height: 24vh }`（原 40vh），输入框回到首屏。
+7. `web/library.css` 手机房间条：`.rb-state` 两行截断（`-webkit-line-clamp:2`）。
+8. `web/typography.css`：`.tbl-k/.tbl-k2/.clue-progress/.rb-k/.ar-k/.case-no/.am-m` 字距收到 `0.1em`。
+9. 白板/表格页的 `is-wide` 规则本来就在，这轮只校正了手机端的取值（见 5）。
+
+### 复验（改后实测）
+
+- 对比度扫描：`[]`（没有一处 < 4.5:1）。
+- 游戏厅：7 颗「＋导入」全部 `opacity 0 / pointer-events none`，指到卡片变 `1 / auto`；截图 21 网格干净、22 悬停浮出。
+- 手机：页签高 38、字号 11.5、内容 450 / 可视 362 可横滑；`.seat` 42、`.ghost.sm` 34；白板 344px（top 485、bottom 829 ≤ 844）；聊天 203px，输入框底边 694 ≤ 844。
+- 桌面白板：750×552，底边 713，页面不再空一大截。
+- `pageerror` 0（只有 favicon 404）。
+
+### 没做、留给下一轮的
+
+- **线索栏**：6 张「01 未发」同构卡片占右侧 300px，信息密度低。可以压成一条进度条 + 6 个可点小格，点开才展开。
+- **手机房间条**：即使截断，仍占 175px（topbar 99 + 房间条）。可以收成一行「拾光照相馆 · 局域网已开」+ 一个「怎么进」展开。
+- **手机座位区**：2×2 大卡固定占 300px，坐好之后每次进对局室都要先划过它。可以折叠成一行「你演 程希 · 换座」。
+- **手机页签**：可横滑但没有渐隐/箭头提示，第 8 个页签仍然容易漏。
+- **桌面顶栏两个主按钮**：「导入剧本」墨色、「开房」印泥色，都是填色，视觉主次可以再统一一次。
+
+## 前端重做：纸墨档案 + Shoelace 交互层（2026-11-27，frontend-redesign 分支）
+
+用户原话（m00203）：「做一个分支出来，用我新找到的几个前端skill和插件还有组件包重做一下前端」；定调（m00297）：「A，然后用上组件库做一下用户交互」。
+
+- **视觉**：三方向小样（A 纸墨档案亮 / B 墨夜案卷暗 / C 素纸新档）里用户选 A。色板沉淀到 `design-system/case-desk-archive/{MASTER.md,tokens.css}`：暖纸 `#f3ede1`、卡 `#faf6ec`、墨 `#1c1812`、印泥红 `#a63a2b`、松绿 `#1f3d34`，类型签 ded/emo/hor 三色，CASE 编号等宽印泥红。`web/style.css` `:root` 精修 + 暗色块补 card/ded/emo/hor。
+- **组件库**：Shoelace 2.20.1 本地 vendor 到 `web/vendor/shoelace/cdn/`（**必须 cdn 构建**——lit 已内联；dist 构建的 chunk 带裸 `lit/...` specifier，浏览器报 "Failed to resolve module specifier"，已删 dist 只留 cdn）。零构建、零 npm 依赖，随仓库入库自包含。`web/shoelace-theme.css` 把 Shoelace 令牌映射到案卷台色板（亮/暗）。
+- **交互层替换**：
+  - 5 个 `.sheet` 覆盖层（新建本 / 局域网 / 导入剧本 / 导入内容 / 内容库）→ `sl-dialog`（`label` + `class="gd-sheet[ gd-sheet-wide]"`），开闭 `.hidden=false/true` → `.show()/.hide()`、读点 `.hidden` → `.open`（app.js 14 处 + lib/roombar.js:310）。点背景/Esc 关由 sl-dialog 默认 requestClose 保留。
+  - toast → `sl-alert.gd-toast`（底部居中、closable、定时 hide；`customElements.get('sl-alert')` 未就绪回落原 div）。
+  - topbar 5 按钮 + 书库「目录/刷新」包 `sl-tooltip`（去 title）。
+  - 书库选择 `#lib` 与新建本表单 `f-players`/`f-genre` → `sl-select`。**子项必须 `sl-option` 不是 `sl-menu-item`**（sl-select 的 getAllOptions 只查 sl-option，用错标签下拉能显字但 value 被清空）；动态设值后 `requestAnimationFrame` 重钉一次（菜单项异步升级 + value setter 的 defaultValue 回退）。
+- **踩坑（最值钱）**：`app.js` 的 `applyTheme` 原来无条件 `document.documentElement.setAttribute('data-theme', name)`，而它挂在观察 `<html>` class 的 MutationObserver 上；sl-dialog 开合给 html 加 `sl-scroll-lock` class → observer 触发 → applyTheme 写 data-theme（同值也产生 mutation）→ 再触发 → **微任务风暴，主线程卡死**。改成幂等（值没变不写）断环。
+- **实测**（Edge headless + CDP，mock `/game-desk/api/*` 假数据让书库真渲染）：5 组件全 define；点新建本 dialog open 且主线程活；sl-select 真实鼠标点选触发 sl-change（合成 `.click()` 不触发，须 `Input.dispatchMouseEvent`）；模态内表单 select 下拉不被 inert/不裁剪，选恐怖 genre='horror'；toast 走 `window.GameDeskBridge.toast` 出 sl-alert。截图 `~/.dsh/tmp/gd-verify/{shell-data,lib-dropdown,dialog-form,dialog-dropdown}.png`。
+- **没做、留给下一轮**：局域网/房间设置/游戏厅导入 sheet 里的原生 select（l-enable/t-enable/r-mode/a-scheme）保留原生；12 处 `window.confirm`（多为破坏性守卫）保留原生，未转异步 sl-dialog confirm（风险高）。
+
 ## License
 
 MIT © 2026 xinghe。本仓库只包含插件代码与文档；剧本杀本子（`case.yml`、PDF、线索图）各自的版权归原作者，不入库。

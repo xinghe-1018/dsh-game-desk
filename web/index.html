@@ -8,6 +8,10 @@
 <link rel="stylesheet" href="library.css" />
 <link rel="stylesheet" href="table.css" />
   <link rel="stylesheet" href="arcade.css" />
+  <link rel="stylesheet" href="typography.css" />
+  <link rel="stylesheet" href="vendor/shoelace/cdn/themes/light.css" />
+  <link rel="stylesheet" href="shoelace-theme.css" />
+  <script type="module" src="vendor/shoelace/cdn/shoelace.js" data-shoelace="vendor/shoelace/cdn/"></script>
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
@@ -22,11 +26,11 @@
     </span>
   </div>
   <div class="topbar-tools">
-    <button class="ghost" id="btn-import-case" type="button">导入剧本</button>
-    <button class="ghost" id="btn-import-arcade" type="button" hidden title="把资料夹登记成游戏厅的「材料局」">导入内容</button>
-    <button class="ghost" id="btn-lan" type="button" title="同一局域网的手机 / 平板也能开案卷台">局域网</button>
-    <button class="ghost" id="btn-dir" type="button">打开文件夹</button>
-    <button class="ghost" id="btn-new" type="button">新建本子</button>
+    <sl-tooltip content="导入一份剧本（资料夹 / case.yml）"><button class="ghost" id="btn-import-case" type="button">导入剧本</button></sl-tooltip>
+    <sl-tooltip content="把资料夹登记成游戏厅的「材料局」"><button class="ghost" id="btn-import-arcade" type="button" hidden>导入内容</button></sl-tooltip>
+    <sl-tooltip content="同一局域网的手机 / 平板也能开案卷台"><button class="ghost" id="btn-lan" type="button">局域网</button></sl-tooltip>
+    <sl-tooltip content="在文件管理器里打开当前书库"><button class="ghost" id="btn-dir" type="button">打开文件夹</button></sl-tooltip>
+    <sl-tooltip content="新建一本骨架，之后在文件夹里写 case.yml"><button class="ghost" id="btn-new" type="button">新建本子</button></sl-tooltip>
   </div>
 </header>
 
@@ -45,9 +49,9 @@
   <section class="ledger">
     <div class="lib">
       <span class="lib-k">书库</span>
-      <select id="lib" aria-label="切换书库"></select>
-      <button class="ghost sm" id="btn-addroot" type="button" title="把任意资料夹加进书库">＋ 目录</button>
-      <button class="ghost sm" id="btn-refresh" type="button" title="重新扫描">刷新</button>
+      <sl-select id="lib" size="small" hoist aria-label="切换书库"></sl-select>
+      <sl-tooltip content="把任意资料夹加进书库"><button class="ghost sm" id="btn-addroot" type="button">＋ 目录</button></sl-tooltip>
+      <sl-tooltip content="重新扫描当前书库"><button class="ghost sm" id="btn-refresh" type="button">刷新</button></sl-tooltip>
     </div>
     <div class="ledger-head">
       <label class="search">
@@ -98,29 +102,24 @@
   <div class="viewer-body" id="viewer-body"></div>
 </div>
 
-<div class="sheet" id="sheet" hidden>
-  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <h2 id="sheet-title">新建一本</h2>
+<sl-dialog id="sheet" label="新建一本" class="gd-sheet">
     <p class="sheet-l">先给骨架取个名字。真正的本子内容，建完在文件夹里改 <code>case.yml</code>。</p>
     <label class="field"><span>本名</span><input id="f-title" type="text" placeholder="例如：雨夜书店" /></label>
     <div class="field-row">
       <label class="field"><span>人数</span>
-        <select id="f-players"><option>4</option><option>5</option><option>6</option></select>
+        <sl-select id="f-players" size="small" value="4"><sl-option value="4">4</sl-option><sl-option value="5">5</sl-option><sl-option value="6">6</sl-option></sl-select>
       </label>
       <label class="field"><span>类型</span>
-        <select id="f-genre"><option value="deduction">推理</option><option value="emotion">情感</option><option value="horror">恐怖</option></select>
+        <sl-select id="f-genre" size="small" value="deduction"><sl-option value="deduction">推理</sl-option><sl-option value="emotion">情感</sl-option><sl-option value="horror">恐怖</sl-option></sl-select>
       </label>
     </div>
     <div class="sheet-actions">
       <button class="ghost" id="sheet-cancel" type="button">算了</button>
       <button class="primary" id="sheet-ok" type="button">建这本</button>
     </div>
-  </div>
-</div>
+</sl-dialog>
 
-<div class="sheet" id="lan-sheet" hidden>
-  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="lan-title">
-    <h2 id="lan-title">局域网</h2>
+<sl-dialog id="lan-sheet" label="局域网" class="gd-sheet">
     <p class="sheet-l">开了以后，同一 Wi-Fi / 局域网里的手机、平板、别的电脑，用下面的链接就能直接开案卷台和对局室。钥匙就写在链接里，别贴到公网；用完想关就把开关拨回「关」。</p>
     <div class="field-row">
       <label class="field"><span>局域网访问</span>
@@ -153,8 +152,7 @@
       <button class="ghost" id="l-saveport" type="button">存端口</button>
       <button class="primary" id="lan-close" type="button">好了</button>
     </div>
-  </div>
-</div>
+</sl-dialog>
 
 <div class="match" id="match" hidden>
   <div class="match-page" role="region" aria-labelledby="match-title">
@@ -187,9 +185,7 @@
   </div>
 </div>
 
-<div class="sheet" id="import-sheet" hidden>
-  <div class="sheet-card wide" role="dialog" aria-modal="true" aria-labelledby="import-title">
-    <h2 id="import-title">导入剧本</h2>
+<sl-dialog id="import-sheet" label="导入剧本" class="gd-sheet gd-sheet-wide">
     <p class="sheet-l">填一个资料夹路径：有 <code>case.yml</code> 就按本子读；只有 PDF / 图片 / 文档就按资料夹读。先体检，再决定导不导。</p>
     <label class="field"><span>路径</span><input id="i-path" type="text" list="i-paths" placeholder="D:\BaiduNetdiskDownload\双人本合集\1-4人本-桐花中路私立协济医院怪谈" /></label>
     <datalist id="i-paths"></datalist>
@@ -205,12 +201,9 @@
       <button class="primary" id="import-scan" type="button">扫描并体检</button>
     </div>
     <div class="import-result" id="import-result" hidden></div>
-  </div>
-</div>
+</sl-dialog>
 
-<div class="sheet" id="arcade-sheet" hidden>
-  <div class="sheet-card wide" role="dialog" aria-modal="true" aria-labelledby="arcade-title">
-    <h2 id="arcade-title">导入内容到游戏厅</h2>
+<sl-dialog id="arcade-sheet" label="导入内容到游戏厅" class="gd-sheet gd-sheet-wide">
     <p class="sheet-l">资料夹导入会先抽字、再挑一种玩法登记进内容库；一碗汤面加一碗汤底这种小东西直接「手写一条」存进来，不用先建资料夹。</p>
     <div class="arcade-tabs" role="tablist" aria-label="导入方式">
       <button class="arcade-tab is-on" type="button" role="tab" data-atab="folder" aria-selected="true">从资料夹导入</button>
@@ -248,12 +241,9 @@
       <button class="primary" id="arcade-scan" type="button">扫描并抽字</button>
       <button class="primary" id="a-hand-save" type="button" hidden>保存这条</button>
     </div>
-  </div>
-</div>
+</sl-dialog>
 
-<div class="sheet" id="arc-more" hidden>
-  <div class="sheet-card wide" role="dialog" aria-modal="true" aria-labelledby="arc-more-title">
-    <h2 id="arc-more-title">内容库</h2>
+<sl-dialog id="arc-more" label="内容库" class="gd-sheet gd-sheet-wide">
     <p class="sheet-l" id="arc-more-sum">共 0 份内容</p>
     <div class="arc-more-list" id="arc-more-list"></div>
     <div class="sheet-actions">
@@ -261,8 +251,7 @@
       <button class="ghost" id="arc-more-rand" type="button">随机开一篇</button>
       <button class="primary" id="arc-more-imp" type="button">＋ 再加一份</button>
     </div>
-  </div>
-</div>
+</sl-dialog>
 
 <div class="toast" id="toast" hidden></div>
 

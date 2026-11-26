@@ -35,7 +35,11 @@ import { createPackDossier } from './lib/packdossier.js'
 
   // ---------- 主题：跟随宿主 ----------
   function applyTheme(name) {
-    if (name === 'dark' || name === 'light') document.documentElement.setAttribute('data-theme', name)
+    // 幂等：值没变就不写。setAttribute 同值也产生 mutation，会喂给下方那个盯 html 属性的
+    // MutationObserver 自激成微任务风暴——sl-dialog 开合给 html 加滚动锁类时实发，整页卡死。
+    if ((name === 'dark' || name === 'light') && document.documentElement.getAttribute('data-theme') !== name) {
+      document.documentElement.setAttribute('data-theme', name)
+    }
   }
   function hostTheme() {
     try {
@@ -58,12 +62,29 @@ import { createPackDossier } from './lib/packdossier.js'
 
   // ---------- toast ----------
   var toastTimer = 0
+  var gdToastEl = null
   function toast(text, ms) {
+    var dur = ms || 2600
+    // Shoelace sl-alert toast（墨底纸字，底部居中）；组件未就绪时回落原生 div
+    if (window.customElements && customElements.get('sl-alert')) {
+      if (!gdToastEl) {
+        gdToastEl = document.createElement('sl-alert')
+        gdToastEl.className = 'gd-toast'
+        gdToastEl.setAttribute('closable', '')
+        gdToastEl.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;max-width:min(560px,86vw);'
+        document.body.appendChild(gdToastEl)
+      }
+      gdToastEl.textContent = text
+      gdToastEl.show()
+      clearTimeout(toastTimer)
+      toastTimer = setTimeout(function () { gdToastEl.hide() }, dur)
+      return
+    }
     var el = $('toast')
     el.textContent = text
     el.hidden = false
     clearTimeout(toastTimer)
-    toastTimer = setTimeout(function () { el.hidden = true }, ms || 2600)
+    toastTimer = setTimeout(function () { el.hidden = true }, dur)
   }
 
   // 导入完成提示：导入是本地抽取（pdf/OCR 不走模型），本次模型用量恒为 0；
@@ -446,8 +467,11 @@ import { createPackDossier } from './lib/packdossier.js'
     var sel = $('lib')
     sel.innerHTML = state.roots.map(function (r, i) {
       var label = i === 0 ? '本子库' : baseName(r)
-      return '<option value="' + esc(r) + '"' + (r === state.root ? ' selected' : '') + ' title="' + esc(r) + '">' + esc(label) + '</option>'
+      return '<sl-option value="' + esc(r) + '">' + esc(label) + '</sl-option>'
     }).join('')
+    sel.value = state.root
+    // sl-menu-item 异步升级，立刻设 value 会因暂无匹配项被清空；升级后再钉一次选中项。
+    requestAnimationFrame(function () { sel.value = state.root })
     var dl = $('i-paths')
     if (dl) dl.innerHTML = state.roots.map(function (r) { return '<option value="' + esc(r) + '"></option>' }).join('')
   }
@@ -662,7 +686,7 @@ import { createPackDossier } from './lib/packdossier.js'
   // 从顶栏「导入内容」或「导入内容」卡进来时没有 scheme，保持老行为：不预选、资料夹页签。
   function openArcadeImport(scheme) {
     var sid = typeof scheme === 'string' ? scheme : ''
-    $('arcade-sheet').hidden = false
+    $('arcade-sheet').show()
     $('arcade-result').hidden = true
     $('arcade-result').innerHTML = ''
     A_LAST = null
@@ -679,7 +703,7 @@ import { createPackDossier } from './lib/packdossier.js'
     var first = A_TAB === 'hand' ? $('a-hand-title') : $('a-path')
     if (first && first.focus) { try { first.focus() } catch (e) { /* 焦点抢不到不算错 */ } }
   }
-  function closeArcadeImport() { $('arcade-sheet').hidden = true; stopArcadePoll() }
+  function closeArcadeImport() { $('arcade-sheet').hide(); stopArcadePoll() }
   // 轮询已从 setInterval 改成 setTimeout 退避，两种都要清
   function stopArcadePoll() {
     if (A_POLL) { clearInterval(A_POLL); clearTimeout(A_POLL); A_POLL = null }
@@ -892,12 +916,12 @@ import { createPackDossier } from './lib/packdossier.js'
     $('arc-more-sum').textContent = '共 ' + list.length + ' 份内容 · ' + files + ' 个文本文件 · ' + chars +
       ' 字；点任意一条按它开一局。'
     $('arc-more-list').innerHTML = list.map(moreRow).join('')
-    $('arc-more').hidden = false
+    $('arc-more').show()
   }
-  function closeArcMore() { $('arc-more').hidden = true; ARC_MORE = '' }
+  function closeArcMore() { $('arc-more').hide(); ARC_MORE = '' }
   // 内容库变了（拆分/移除/新登记）就照着新数据重画；画完空了直接把弹层收起。
   function refreshArcMore() {
-    if (!$('arc-more') || $('arc-more').hidden) return
+    if (!$('arc-more') || !$('arc-more').open) return
     if (!schemeItems(ARC_MORE).length) { closeArcMore(); return }
     openArcMore(ARC_MORE)
   }
@@ -988,8 +1012,8 @@ import { createPackDossier } from './lib/packdossier.js'
   }
 
   // ---------- 新建 ----------
-  function openSheet() { $('sheet').hidden = false; $('f-title').focus() }
-  function closeSheet() { $('sheet').hidden = true; $('f-title').value = '' }
+  function openSheet() { $('sheet').show(); $('f-title').focus() }
+  function closeSheet() { $('sheet').hide(); $('f-title').value = '' }
 
   function createCase() {
     var title = $('f-title').value.trim()
@@ -1104,7 +1128,7 @@ import { createPackDossier } from './lib/packdossier.js'
   var peekPoll = null
 
   function openImport() {
-    $('import-sheet').hidden = false
+    $('import-sheet').show()
     $('import-result').hidden = true
     $('import-result').innerHTML = ''
     PEEK = null
@@ -1112,7 +1136,7 @@ import { createPackDossier } from './lib/packdossier.js'
   }
 
   function closeImport() {
-    $('import-sheet').hidden = true
+    $('import-sheet').hide()
     if (peekPoll) { clearTimeout(peekPoll); peekPoll = null }
   }
 
@@ -1519,7 +1543,7 @@ import { createPackDossier } from './lib/packdossier.js'
 
   function stripSheetOpen() {
     var sheet = $('import-sheet')
-    return !!(sheet && !sheet.hidden)
+    return !!(sheet && sheet.open)
   }
 
   function stripKeyOf(st) { return String((st && st.phase) || '') + '|' + String((st && st.done) || 0) }
@@ -1871,7 +1895,7 @@ import { createPackDossier } from './lib/packdossier.js'
           if (!j || !j.ok) return
           roombarPaint(j.room, j.room && j.room.you && j.room.you.via)
           var sheet = $('lan-sheet')
-          if (sheet && !sheet.hidden) roomPaint(j.room)
+          if (sheet && sheet.open) roomPaint(j.room)
         })
         .catch(function () {})
     } catch (e) { /* 心跳打不出去不碍事，下一轮再补 */ }
@@ -1919,7 +1943,7 @@ import { createPackDossier } from './lib/packdossier.js'
   loadRoomBar()
   startSeatPoll()
 
-  $('lib').addEventListener('change', function (e) {
+  $('lib').addEventListener('sl-change', function (e) {
     state.active = null
     loadCases(e.target.value, false)
   })
@@ -1927,8 +1951,8 @@ import { createPackDossier } from './lib/packdossier.js'
   $('btn-refresh').addEventListener('click', function () { loadCases(state.root, true) })
   $('room-jubensha').addEventListener('click', function () { setRoom('jubensha') })
   $('room-arcade').addEventListener('click', function () { setRoom('arcade') })
-  $('btn-lan').addEventListener('click', function () { $('lan-sheet').hidden = false; loadLan(); loadTunnel(); loadRemote() })
-  $('lan-close').addEventListener('click', function () { $('lan-sheet').hidden = true })
+  $('btn-lan').addEventListener('click', function () { $('lan-sheet').show(); loadLan(); loadTunnel(); loadRemote() })
+  $('lan-close').addEventListener('click', function () { $('lan-sheet').hide() })
   $('l-enable').addEventListener('change', function () {
     var on = $('l-enable').value === 'on'
     lanSet({ enabled: on }, on ? '局域网已开：把链接发到手机' : '局域网已关，端口释放')
@@ -2069,7 +2093,7 @@ import { createPackDossier } from './lib/packdossier.js'
     var editing = isEditing(e.target || document.activeElement)
     // 编辑态一律让路（Esc 例外：它只关弹层、不吞输入，输入框里按 Esc 关层是既有行为，别顺手改掉）
     if (editing && e.key !== 'Escape') return
-    if (e.key === 'Escape') { closeSheet(); closeImport(); closeViewer(); closeArcadeImport(); closeArcMore(); $('lan-sheet').hidden = true; $('match').hidden = true; if (window.GameTable) window.GameTable.close(); if (window.GameRoom) window.GameRoom.close(); return }
+    if (e.key === 'Escape') { closeSheet(); closeImport(); closeViewer(); closeArcadeImport(); closeArcMore(); $('lan-sheet').hide(); $('match').hidden = true; if (window.GameTable) window.GameTable.close(); if (window.GameRoom) window.GameRoom.close(); return }
     if (e.key === '/') { e.preventDefault(); $('q').focus() }
   })
 })()

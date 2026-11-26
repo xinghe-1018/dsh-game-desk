@@ -240,6 +240,10 @@ textarea.ar-in { resize: vertical; line-height: 1.7; }
   flex: none; white-space: nowrap;
 }
 .mode-imp:hover { border-color: var(--stamp); color: var(--stamp); }
+/* 导入是低频动作：平时收起，指到卡片才浮出来，免得七张卡右上角都挂一块虚线（2026-11-24） */
+.mode-imp { opacity: 0; pointer-events: none; transition: opacity .14s; }
+.mode-wrap:hover .mode-imp, .mode-wrap:focus-within .mode-imp { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .mode-imp { opacity: 1; pointer-events: auto; } }
 /* 玩法卡右下角「随机 N」：内容库这一类有几份，就随机开一份（m05164） */
 .mode-rand {
   position: absolute; right: 8px; bottom: 8px; height: 22px; padding: 0 8px;

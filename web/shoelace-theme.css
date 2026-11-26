@@ -1,0 +1,149 @@
+/* Shoelace → 案卷台「纸墨档案」主题桥。
+ * 在 vendor/shoelace/cdn/themes/light.css 之后加载，把 Shoelace 令牌映射到本案卷台色板。
+ * 暗色跟随 html[data-theme="dark"]（应用自己的主题开关），不依赖 .sl-theme-dark 类。 */
+:root {
+  --sl-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --sl-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+
+  /* 主色 = 松绿 */
+  --sl-color-primary-50: #f2f7f4;
+  --sl-color-primary-100: #e0ece5;
+  --sl-color-primary-200: #c2d8cc;
+  --sl-color-primary-300: #9abda9;
+  --sl-color-primary-400: #719e86;
+  --sl-color-primary-500: #3d6b54;
+  --sl-color-primary-600: #1f3d34;
+  --sl-color-primary-700: #1a332c;
+  --sl-color-primary-800: #142721;
+  --sl-color-primary-900: #0f1e19;
+  --sl-color-primary-950: #0a1512;
+
+  /* 中性 = 暖纸 / 墨 */
+  --sl-color-neutral-0: #faf6ec;
+  --sl-color-neutral-50: #f3ede1;
+  --sl-color-neutral-100: #ece3d3;
+  --sl-color-neutral-200: #e3d8c4;
+  --sl-color-neutral-300: #d5c9b4;
+  --sl-color-neutral-400: #a99f8c;
+  --sl-color-neutral-500: #7a7060;
+  --sl-color-neutral-600: #5c544a;
+  --sl-color-neutral-700: #46403a;
+  --sl-color-neutral-800: #332e28;
+  --sl-color-neutral-900: #1c1812;
+  --sl-color-neutral-950: #141109;
+  --sl-color-neutral-1000: #0d0b06;
+
+  --sl-color-success-600: #3d6b54;
+  --sl-color-warning-600: #8a6d1f;
+  --sl-color-danger-600: #a63a2b;
+
+  --sl-panel-background-color: var(--card);
+  --sl-panel-border-color: var(--rule);
+  --sl-panel-border-width: 1px;
+  --sl-overlay-background-color: rgba(20, 17, 12, 0.42);
+
+  --sl-input-background-color: var(--paper-2);
+  --sl-input-background-color-hover: var(--paper-2);
+  --sl-input-background-color-focus: var(--card);
+  --sl-input-border-color: var(--rule);
+  --sl-input-border-color-hover: var(--ink-2);
+  --sl-input-border-color-focus: var(--accent);
+  --sl-input-color: var(--ink);
+  --sl-input-placeholder-color: var(--muted);
+  --sl-input-border-radius-small: 4px;
+  --sl-input-border-radius-medium: 6px;
+  --sl-input-border-radius-large: 8px;
+  --sl-input-height-medium: 38px;
+
+  --sl-border-radius-small: 3px;
+  --sl-border-radius-medium: 6px;
+  --sl-border-radius-large: 10px;
+  --sl-border-radius-pill: 999px;
+
+  --sl-focus-ring-color: rgba(31, 61, 52, 0.35);
+  --sl-focus-ring-width: 2px;
+  --sl-shadow-x-large: var(--shadow);
+
+  --sl-tooltip-background-color: var(--ink);
+  --sl-tooltip-color: var(--paper);
+  --sl-tooltip-border-radius: 6px;
+  --sl-tooltip-font-size: 12px;
+  --sl-tooltip-padding: 6px 10px;
+}
+
+html[data-theme="dark"] {
+  --sl-color-primary-500: #9fc4b2;
+  --sl-color-primary-600: #86ab98;
+  --sl-color-primary-700: #6f9483;
+  --sl-color-neutral-0: #1e1a13;
+  --sl-color-neutral-50: #15130e;
+  --sl-color-neutral-100: #1c1913;
+  --sl-color-neutral-200: #24201a;
+  --sl-color-neutral-300: #332e26;
+  --sl-color-neutral-400: #5c544a;
+  --sl-color-neutral-500: #918876;
+  --sl-color-neutral-600: #b3a892;
+  --sl-color-neutral-700: #cfc5b2;
+  --sl-color-neutral-800: #e2d9c6;
+  --sl-color-neutral-900: #efe7d6;
+  --sl-color-neutral-950: #f7f1e3;
+  --sl-color-neutral-1000: #fdf9ef;
+  --sl-color-danger-600: #c6553f;
+  --sl-color-warning-600: #c9a55e;
+  --sl-panel-background-color: var(--card);
+  --sl-panel-border-color: var(--rule);
+  --sl-overlay-background-color: rgba(0, 0, 0, 0.55);
+  --sl-input-background-color: var(--paper-2);
+  --sl-input-background-color-focus: var(--paper-3);
+  --sl-input-border-color: var(--rule);
+  --sl-input-color: var(--ink);
+  --sl-input-placeholder-color: var(--muted);
+  --sl-focus-ring-color: rgba(134, 171, 152, 0.4);
+  --sl-tooltip-background-color: var(--paper-3);
+  --sl-tooltip-color: var(--ink);
+}
+
+/* 弹层面板：纸感卡片，细边框，去掉 Shoelace 默认大圆角 */
+sl-dialog::part(panel) {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+sl-dialog::part(header) { border-bottom: 1px solid var(--rule-soft); }
+sl-dialog::part(title) {
+  font-family: var(--sans);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+sl-dialog::part(body) { color: var(--ink-2); }
+sl-dialog::part(footer) { border-top: 1px solid var(--rule-soft); }
+
+/* 下拉面板 */
+sl-select::part(listbox), sl-dropdown::part(panel) {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+sl-menu { --sl-panel-background-color: var(--card); }
+sl-menu-item::part(base) { color: var(--ink-2); font-size: 13px; }
+sl-menu-item::part(base):hover { background: var(--paper-2); color: var(--ink); }
+
+/* 提示 toast：墨底纸字，居中底部（沿用原 toast 观感） */
+sl-alert.gd-toast::part(base) {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+sl-alert.gd-toast::part(message) { color: var(--paper); }
+sl-alert.gd-toast::part(icon) { display: none; }
+sl-alert.gd-toast::part(close-button) { color: var(--paper); }
+
+/* 条件隐藏的按钮：其 tooltip 外壳一并隐藏，避免占位 */
+.topbar-tools sl-tooltip:has(> button[hidden]) { display: none; }

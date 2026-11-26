@@ -189,13 +189,21 @@ export function open(payload) {
         '<div class="tbl-id"><span class="tbl-k">对局室</span><b>' + esc(c.title || c.folder) + '</b></div>' +
         '<button class="tbl-clock" id="tbl-clock" type="button" title="对局计时中 · 点一下停表">00:00</button>' +
         '<div class="tbl-tools">' +
-          '<button class="ghost sm" id="tbl-prev" type="button">上一幕</button>' +
-          '<span class="tbl-act" id="tbl-act">第 1 幕</span>' +
-          '<button class="ghost sm" id="tbl-next" type="button">下一幕</button>' +
-          '<button class="ghost sm" id="tbl-mode" type="button" title="玩家视角锁着别人的本与手册；主持视角全开">玩家视角</button>' +
-          '<button class="ghost sm" id="tbl-arcade" type="button" title="去游戏厅">游戏厅</button>' +
-          '<button class="ghost sm" id="tbl-send" type="button" title="就在本页让 AI 主持开局，不回会话">交给 AI 主持</button>' +
-          '<button class="ghost sm" id="tbl-back" type="button">收桌</button>' +
+          // 右上角只留一颗胶囊，点开才是这些动作（用户 2026-11-21：'这些内容做成一个胶囊就可以，点开再有里面的内容'）
+          '<button class="ghost sm tbl-menu-btn" id="tbl-menu" type="button" aria-haspopup="true" aria-expanded="false" title="对局菜单：翻幕、视角、游戏厅、交给 AI 主持、收桌">' +
+            '<span id="tbl-menu-l">第 1 幕 · 玩家视角</span><i class="tm-caret" aria-hidden="true"></i>' +
+          '</button>' +
+          '<div class="tbl-pop" id="tbl-menu-pop" role="menu" hidden>' +
+            '<div class="tm-acts">' +
+              '<button class="tm-b" id="tbl-prev" type="button" role="menuitem">上一幕</button>' +
+              '<span class="tm-now" id="tbl-act">第 1 幕</span>' +
+              '<button class="tm-b" id="tbl-next" type="button" role="menuitem">下一幕</button>' +
+            '</div>' +
+            '<button class="tm-row" id="tbl-mode" type="button" role="menuitem" title="玩家视角锁着别人的本与手册；主持视角全开">玩家视角</button>' +
+            '<button class="tm-row" id="tbl-arcade" type="button" role="menuitem">去游戏厅</button>' +
+            '<button class="tm-row tm-go" id="tbl-send" type="button" role="menuitem" title="就在本页让 AI 主持开局，不回会话">交给 AI 主持</button>' +
+            '<button class="tm-row tm-danger" id="tbl-back" type="button" role="menuitem">收桌</button>' +
+          '</div>' +
         '</div>' +
       '</div>' +
       '<div class="tbl-grid">' +
@@ -224,6 +232,7 @@ export function open(payload) {
   $('tbl-arcade').addEventListener('click', function () { if (window.GameDeskBridge) window.GameDeskBridge.gotoRoom('arcade') })
   $('tbl-clock').addEventListener('click', toggleClock)
   $('tbl-mode').addEventListener('click', function () { setMode(S.mode === 'host' ? 'player' : 'host') })
+  bindTblMenu()
   var note = $('tbl-note')
   note.value = S.note || ''
   var st = null
@@ -242,6 +251,7 @@ export function open(payload) {
 }
 
 export function close() {
+  tmClose()
   // 收桌 = 停表：用时定格进存档，下次回来还是静止的，点计时器才继续走
   if (S && S.running !== false) { S.accMs = elapsedMs(); S.running = false }
   var host = $('table')
@@ -271,13 +281,52 @@ function genreCn(g) {
   return hit || '未标注'                     // 认不出的英文键不原样漏英文
 }
 
+/* ---------- 右上角那颗胶囊：点开才是对局菜单 ---------- */
+var TMENU_OUT = null
+function tmSetMenu(open) {
+  var pop = $('tbl-menu-pop'), btn = $('tbl-menu')
+  if (!pop || !btn) return
+  pop.hidden = !open
+  btn.classList.toggle('is-open', !!open)
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+  if (open && !TMENU_OUT) {
+    TMENU_OUT = function (ev) {
+      var t = ev.target
+      if (!t || !t.closest) return
+      if (t.closest('#tbl-menu') || t.closest('#tbl-menu-pop')) return
+      tmSetMenu(false)
+    }
+    document.addEventListener('pointerdown', TMENU_OUT, true)
+  } else if (!open && TMENU_OUT) {
+    document.removeEventListener('pointerdown', TMENU_OUT, true)
+    TMENU_OUT = null
+  }
+}
+function tmClose() { tmSetMenu(false) }
+function bindTblMenu() {
+  var btn = $('tbl-menu'), pop = $('tbl-menu-pop')
+  if (!btn || !pop) return
+  btn.addEventListener('click', function (ev) {
+    ev.stopPropagation()
+    tmSetMenu(pop.hidden)
+  })
+  // 任何一项动作完成后收起；收桌会整棵换掉 DOM，所以延时到下一拍再收
+  pop.addEventListener('click', function (ev) {
+    var t = ev.target
+    if (t && t.closest && t.closest('button')) setTimeout(function () { tmSetMenu(false) }, 0)
+  })
+}
+
 function paintChrome() {
   $('tbl-act').textContent = '第 ' + S.act + ' 幕'
   var mb = $('tbl-mode')
   if (mb) {
-    mb.textContent = S.mode === 'host' ? '主持视角' : '玩家视角'
+    // 菜单里这一行是「动作」而不是「状态」：状态在胶囊上已经写了，这里写切过去会变成什么
+    mb.textContent = S.mode === 'host' ? '切到玩家视角' : '切到主持视角'
     if (S.mode === 'host') mb.classList.add('is-host'); else mb.classList.remove('is-host')
   }
+  var ml = $('tbl-menu-l')
+  if (ml) ml.textContent = '第 ' + S.act + ' 幕 · ' + (S.mode === 'host' ? '主持视角' : '玩家视角')
   var dealt = (S.dealt || []).length
   $('tbl-cprog').innerHTML = '已发 <b>' + dealt + '</b> / ' + M.clues.length + ' 条'
   var foot = []

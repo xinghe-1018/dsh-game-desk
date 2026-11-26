@@ -1,24 +1,28 @@
 :root {
-  --paper: #f4eee2;
+  --paper: #f3ede1;
   --paper-2: #ece3d3;
   --paper-3: #e3d8c4;
-  --ink: #1a1710;
+  --card: #faf6ec;
+  --ink: #1c1812;
   --ink-2: #46403a;
-  --muted: #7b7263;
-  --rule: rgba(26, 23, 16, 0.16);
-  --rule-soft: rgba(26, 23, 16, 0.08);
+  --muted: #7a7060;
+  --rule: rgba(28, 24, 18, 0.14);
+  --rule-soft: rgba(28, 24, 18, 0.07);
   --stamp: #a63a2b;
   --stamp-soft: rgba(166, 58, 43, 0.1);
   --accent: #1f3d34;
-
-/* hidden 必须真的不画：本文件里的 .sheet/.toast 都带 display，会盖掉 UA 的 [hidden] */
-[hidden] { display: none !important; }
-  --gold: #a9843c;
-  --shadow: 0 1px 0 rgba(26, 23, 16, 0.06), 0 18px 40px -28px rgba(26, 23, 16, 0.55);
+  --gold: #8a6d1f;
+  --ded: #1f3d34;
+  --emo: #8a6d1f;
+  --hor: #a63a2b;
+  --shadow: 0 1px 0 rgba(28, 24, 18, 0.05), 0 18px 40px -28px rgba(28, 24, 18, 0.5);
   --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
   --sans: "Inter", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
 }
+
+/* hidden 必须真的不画：本文件里的 .sheet/.toast 都带 display，会盖掉 UA 的 [hidden] */
+[hidden] { display: none !important; }
 
 html[data-theme="dark"] {
   --paper: #15130e;
@@ -33,6 +37,10 @@ html[data-theme="dark"] {
   --stamp-soft: rgba(198, 85, 63, 0.14);
   --accent: #86ab98;
   --gold: #c9a55e;
+  --card: #1e1a13;
+  --ded: #86ab98;
+  --emo: #c9a55e;
+  --hor: #c6553f;
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.4), 0 22px 48px -30px #000;
 }
 
@@ -633,6 +641,14 @@ button.seat:hover { border-color: var(--ink-2); }
   outline: none;
 }
 .field input:focus, .field select:focus { border-color: var(--ink); }
+.field sl-select { width: 100%; }
+.field sl-select::part(combobox) {
+  font-size: 13.5px; padding: 6px 10px; min-height: 0;
+  color: var(--ink); background: var(--paper-2);
+  border: 1px solid var(--rule); border-radius: 2px;
+}
+.field sl-select::part(combobox):hover { border-color: var(--ink-2); }
+.field sl-select::part(display-input) { font-size: 13.5px; color: var(--ink); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 

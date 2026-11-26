@@ -17,6 +17,26 @@
 .tbl-tools { display: flex; align-items: center; gap: 6px; }
 .tbl-act { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding: 0 4px; letter-spacing: .06em; }
 
+/* 右上角胶囊菜单（2026-11-21）：一颗按钮，点开才是翻幕 / 视角 / 交给 AI / 收桌 */
+.tbl-tools { position: relative; }
+.tbl-menu-btn { display: inline-flex; align-items: center; gap: 9px; }
+.tbl-menu-btn.is-open { background: var(--paper-2); border-color: var(--ink-2); }
+.tm-caret { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; opacity: .5; transform: translateY(1px); }
+.tbl-menu-btn.is-open .tm-caret { transform: translateY(1px) rotate(180deg); }
+.tbl-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 30; width: 232px; padding: 7px; background: var(--paper); border: 1px solid var(--rule); border-radius: 16px; box-shadow: 0 20px 44px -20px rgba(26, 23, 16, .5), 0 2px 6px rgba(26, 23, 16, .08); }
+.tm-acts { display: flex; align-items: center; gap: 4px; padding: 2px 2px 8px; }
+.tm-b { flex: 1; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); font-size: 12px; color: var(--ink); }
+.tm-b:hover { background: var(--paper-2); border-color: var(--ink-2); }
+.tm-now { flex: none; padding: 0 2px; font-family: var(--mono); font-size: 10px; letter-spacing: .04em; color: var(--muted); }
+.tm-row { display: block; width: 100%; padding: 8px 10px; border-radius: 10px; text-align: left; font-size: 12.5px; color: var(--ink); }
+.tm-row:hover { background: var(--paper-2); }
+.tm-row + .tm-row { margin-top: 1px; }
+.tm-row.tm-go { margin-top: 6px; background: var(--stamp); color: #fdf6ee; text-align: center; font-weight: 500; }
+.tm-row.tm-go:hover { background: var(--stamp); filter: brightness(1.06); }
+.tm-row.tm-danger { margin-top: 6px; border: 1px solid var(--rule); color: var(--stamp); text-align: center; }
+.tm-row.tm-danger:hover { background: var(--stamp-soft); }
+@media (max-width: 760px) { .tbl-pop { width: 208px; } }
+
 .tbl-grid { display: grid; grid-template-columns: 196px minmax(0, 1fr) 268px; gap: 24px; padding-top: 20px; align-items: start; }
 @media (max-width: 1080px) {
   .tbl-grid { grid-template-columns: minmax(0, 1fr) 240px; }
@@ -134,8 +154,8 @@
   /* minmax(0,1fr)：两列都允许被内容压缩，否则长名字会把网格撑得比屏幕还宽（390px 溢出） */
   .tbl-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .seatbtn { padding: 9px 10px; margin-bottom: 0; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
-  .tbl-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .tbl-tab { white-space: nowrap; padding: 9px 12px; }
+  .tbl-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; padding-right: 16px; }
+  .tbl-tab { white-space: nowrap; padding: 9px 12px; min-height: 38px; font-size: 11.5px; scroll-snap-align: start; }
   .read { font-size: 13.5px; line-height: 1.9; }
   .frame { height: 62vh; }
   .clue { padding: 10px 9px; }
@@ -143,10 +163,20 @@
   .clue-deal button { min-height: 34px; }
   .tbl-note { min-height: 110px; }
   .tbl-foot { flex-wrap: wrap; gap: 6px; }
-  .chat { min-height: 40vh; max-height: 46vh; }
+  /* 空聊天框别占满一屏：留在 24vh，输入框和「说」才在首屏内 */
+  .chat { min-height: 24vh; max-height: 46vh; }
   .msg { max-width: 94%; }
   .msg span { font-size: 13px; padding: 7px 10px; }
   .chat-input textarea { font-size: 16px; }
+}
+
+/* 触屏：所有小按钮至少 34px 高，座位 44px —— 桌面维持紧凑（2026-11-24） */
+@media (hover: none) and (pointer: coarse) {
+  .ghost.sm, .primary.sm { min-height: 34px; padding: 0 12px; }
+  .ghost, .primary { min-height: 34px; }
+  .seat { min-height: 42px; }
+  .clue { min-height: 38px; }
+  .tbl-clock { min-height: 32px; }
 }
 
 /* ---------- 白板：自由画板 + 思维导图（2026-11-20，m01037 / m01053） ---------- */
@@ -240,7 +270,7 @@
 .tbl-page.is-wide .wb { aspect-ratio: auto; height: min(calc(100vh - 248px), 820px); min-height: 460px; }
 @media (max-width: 760px) {
   .tbl-page.is-wide .tbl-grid { grid-template-columns: minmax(0, 1fr); }
-  .tbl-page.is-wide .wb { height: 58vh; min-height: 340px; }
+  .tbl-page.is-wide .wb { height: calc(100dvh - 500px); min-height: 280px; max-height: 520px; }
 }
 
 /* ---------- 表格：玩家自己建的格子（2026-11-20，m01037） ---------- */
