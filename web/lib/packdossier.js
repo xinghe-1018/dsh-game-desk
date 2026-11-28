@@ -232,8 +232,10 @@ export function createPackDossier(deps) {
       ? '<div class="warn">格式提醒：' + esc(c.warnings.join('；')) + '。开局时 <code>jubensha_case</code> 会再报一次，改本子时一并补。</div>'
       : ''
     var seen = {}
-    var tags = [genreOf(c), diffOf(c)].concat(c.tags || []).filter(function (t) {
-      if (!t || seen[t]) return false
+    // 类型/难度下面那只「档案脊」已经写了，标签只留它没覆盖到的（之前两处重复，页头显得很吵）
+    var baseTags = [genreOf(c), diffOf(c)]
+    var tags = (c.tags || []).filter(function (t) {
+      if (!t || baseTags.indexOf(t) >= 0 || seen[t]) return false
       seen[t] = 1
       return true
     }).map(function (t) { return '<span class="tag">' + esc(t) + '</span>' }).join('')
@@ -280,10 +282,16 @@ export function createPackDossier(deps) {
     }
     $('dossier').innerHTML =
       '<div class="dossier-inner">' +
-        '<button class="backlink" type="button">← 书库</button>' +
+        '<div class="dossier-top">' +
+          '<button class="backlink" type="button">← 书库</button>' +
+          '<div class="dossier-tools">' +
+            '<button class="ghost sm" id="btn-case-file" type="button" title="复制这一本 case.yml 的路径">复制路径</button>' +
+            '<button class="ghost sm" id="btn-open-dir" type="button" title="在文件管理器里打开这一本的文件夹">打开文件夹</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="eyebrow">case ' + esc(caseNo(c, state.root, state.cases)) + (c.victim ? ' · 死者 ' + esc(c.victim) : '') + (imported ? ' · 导入本' : '') + '</div>' +
         '<h1 class="title">' + esc(c.title) + '</h1>' +
-        '<div class="tags">' + tags + '</div>' +
+        (tags ? '<div class="tags">' + tags + '</div>' : '') +
         importBlock + gapRows + '<div class="gaps-out" id="gaps-out" hidden></div>' +
         '<div class="facts">' + fact('人数', c.players ? playersText(c.players) : ((c.roles || []).length + ' 人')) + fact('座位', (c.roles || []).length + ' 席') +
           fact('类型', genreOf(c), rawTick(c.genre, GENRE)) + fact('难度', diffOf(c), rawTick(c.difficulty, DIFF)) + '</div>' +
@@ -293,10 +301,8 @@ export function createPackDossier(deps) {
         sourceSections +
         '<div class="actions">' +
           '<button class="primary" id="btn-open" type="button">开这一局</button>' +
-          '<button class="ghost" id="btn-case-file" type="button">复制本子路径</button>' +
-          '<button class="ghost" id="btn-open-dir" type="button">打开文件夹</button>' +
         '</div>' +
-        '<p class="hint">「开这一局」在这张案卷上铺开对局室：座位、正文、线索、笔记都在这一页，不跳去会话。对局室里的「交给 AI 主持」也是在本页开局 —— DM 直接带这一局。</p>' +
+        '<p class="hint">在这一页铺开对局室：座位、正文、线索、笔记都在这里，不跳去会话；「交给 AI 主持」也在这儿开局。</p>' +
       '</div>'
     var ts = tableSave(c)
     if (ts) {
@@ -395,7 +401,13 @@ export function createPackDossier(deps) {
 
     $('dossier').innerHTML =
       '<div class="dossier-inner">' +
-        '<button class="backlink" type="button">← 书库</button>' +
+        '<div class="dossier-top">' +
+          '<button class="backlink" type="button">← 书库</button>' +
+          '<div class="dossier-tools">' +
+            '<button class="ghost sm" id="btn-copy-path" type="button" title="复制这一本的路径">复制路径</button>' +
+            '<button class="ghost sm" id="btn-open-dir" type="button" title="在文件管理器里打开这一本的文件夹">打开文件夹</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="eyebrow">pack · ' + (c.players ? esc(playersText(c.players)) + '本 · ' : '') + c.files.length + ' 个文件</div>' +
         '<h1 class="title">' + esc(c.title) + '</h1>' +
         '<div class="tags"><span class="tag">资料夹</span>' +
@@ -413,8 +425,6 @@ export function createPackDossier(deps) {
         '<div class="actions">' +
           '<button class="primary" id="btn-open" type="button">开这一局</button>' +
           '<button class="ghost" id="btn-extract" type="button">' + (c.hasText ? '重新抽出文字' : '抽出文字') + '</button>' +
-          '<button class="ghost" id="btn-open-dir" type="button">打开文件夹</button>' +
-          '<button class="ghost" id="btn-copy-path" type="button">复制路径</button>' +
         '</div>' +
         '<p class="hint">资料夹本没有结构化档案：「开这一局」把原件摊在对局室里 —— 先读手册，再按座位发人物剧本和线索。原文优先于模型常识。</p>' +
       '</div>'

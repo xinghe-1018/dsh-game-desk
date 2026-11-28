@@ -506,16 +506,17 @@ function renderSeats() {
     return
   }
   box.innerHTML = '<div class="tbl-k2">座位</div>' +
-    '<p class="tbl-tiphint">点名字看他的本（对局里点座位不打断对局；玩家视角里别人的锁着），点「我演这个」换人 —— 谁也不许替你选。</p>' +
+    '<p class="tbl-tiphint">点座位看他的本；「我演这个」换人，别人占的席不能抢。</p>' +
     M.seats.map(function (s, i) {
       var mine = S.me === i
       var taken = !mine && SEAT_TAKEN[i]
-      // 被占的席不能写「我演这个」当诱饵：按钮直接说清是谁占了，并且是 disabled
-      var btnTxt = mine ? '你在演' : (taken ? '「' + seatLabelOf(taken) + '」选了这一席' : '我演这个')
+      // 卡面只留短状态，被占的完整句子放 title —— 窄栏里长句会把座位卡折成三行
+      var btnTxt = mine ? '在演' : (taken ? '已选' : '我演这个')
+      var btnTitle = taken ? ('「' + seatLabelOf(taken) + '」选了这一席') : (mine ? (nick() + ' 在演这一席') : '换我演这一席')
       return '<div class="seatbtn' + (S.seat === i ? ' is-on' : '') + (mine ? ' is-mine' : '') + (taken ? ' is-taken' : '') + '" data-seat="' + i + '">' +
         '<b>' + esc(s.name) + '</b>' +
-        '<em>' + (mine ? '（' + esc(nick()) + '）' : (taken ? '（' + esc(seatLabelOf(taken)) + '）' : 'AI')) + '</em>' +
-        '<button class="seat-mine" data-mine="' + i + '" type="button"' + (taken ? ' disabled aria-disabled="true"' : '') + '>' + esc(btnTxt) + '</button>' +
+        '<em>' + (mine ? esc(nick()) : (taken ? esc(seatLabelOf(taken)) : 'AI')) + '</em>' +
+        '<button class="seat-mine" data-mine="' + i + '" type="button" title="' + esc(btnTitle) + '"' + (taken ? ' disabled aria-disabled="true"' : '') + '>' + esc(btnTxt) + '</button>' +
         '</div>'
     }).join('')
   Array.prototype.forEach.call(box.querySelectorAll('.seatbtn'), function (b) {
@@ -990,14 +991,21 @@ function renderMain() {
 /* ---------- 渲染：线索 ---------- */
 function renderClues() {
   var box = $('tbl-clues')
-  if (!M.clues.length) {
+  var has = M.clues.length > 0
+  // 这本没线索卡时，别留着「发下一条 / 全发」两个按不动的按钮和一行 0/0 计数
+  var deal = document.querySelector('.clue-deal')
+  var prog = $('tbl-cprog')
+  if (deal) deal.style.display = has ? '' : 'none'
+  if (prog) prog.style.display = has ? '' : 'none'
+  if (!has) {
     box.innerHTML = '<p class="readhint">这本没带线索卡文件。</p>'
     return
   }
   box.innerHTML = M.clues.map(function (f, i) {
     var open = (S.dealt || []).indexOf(f.rel) >= 0
-    return '<button class="clue' + (open ? ' is-open' : '') + '" data-clue="' + esc(f.rel) + '" type="button">' +
-      '<b>' + ('0' + (i + 1)).slice(-2) + '</b><span>' + esc(open ? baseName(f.rel) : '未发') + '</span></button>'
+    var full = baseName(f.rel)
+    return '<button class="clue' + (open ? ' is-open' : '') + '" data-clue="' + esc(f.rel) + '" type="button" title="' + esc(open ? full : ('未发：点一下发出「' + full + '」')) + '">' +
+      '<b>' + ('0' + (i + 1)).slice(-2) + '</b><span>' + esc(open ? full : '未发') + '</span></button>'
   }).join('')
   Array.prototype.forEach.call(box.querySelectorAll('.clue'), function (b) {
     b.addEventListener('click', function () {
