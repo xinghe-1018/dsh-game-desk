@@ -1599,6 +1599,8 @@ web/*.css            1762 行（style 721 / library 670 / arcade 213 / table 158
 实测（Edge headless，live `http://127.0.0.1:54595/game-desk/app/`）：1440 档案页 `side=276`、facts 62.5、actions=[开这一局]、tools=[复制路径,打开文件夹]、tags 只剩 [封闭,新手友好]；1280 对局室 `grid=172 / 754 / 246`、四席各 48px、`#tbl-body` 400；08 号本 10 条线索 `deckH=196`、点第一张 `prog=已发 1/10`；390 下 facts 2×2、房间条 chips `display:none`、`scrollX=0`；亮 / 暗 + 游戏厅 + 海龟汤页面 `pageerror` 0。
 截图 `~/.dsh/tmp/gd-declutter/`：dossier-1280 / dossier-1440 / dossier-390 / dossier-dark / table-1280 / table-1440 / table-390 / table-dark / table-clues / table-clues-dealt / arcade-dark / mode-soup / mobile-roombar。
 
+**追加（同一天，m00929）**：用户「我觉得应该点击这个页面之后进去的直接是详细页面，而不是那个老的前端页面」——书库卡片原来有两颗胶囊，「开这一局 / 继续这一局」会**跳过详细页直接进对局室**，那颗按钮又是卡上最大的目标，点下去就像掉回了旧的局内页。现在整张卡只做一件事：**打开详细页**（[web/lib/listview.js](web/lib/listview.js) 去掉 `case-acts` 两颗按钮，换成右下角一行 `打开案卷 ›`；点击处理统一 `select(folder)`，`select(folder,'open')` 的自动开局分支一并删掉）。开局 / 继续留在详细页的主按钮上（有存档时它本来就写「继续这一局」，packdossier.js:309 / :434），并且**从页面底部挪到了顶部工具条最右**——用户窗口是 1280×684（DPR 2），底部那颗要滚一屏才看得到，顶部这排 y=178 就在首屏。实测 1280×684 与 1440：点卡片任意位置 → `body.is-detail`、`#table` 仍 hidden、标题「拾光照相馆」；卡上 `cc-btn` 数量 0、`case-go` 文案「打开案卷 ›」；顶部主按钮 33px 高、松绿底深字，点它才进对局室；亮 / 暗 `pageerror` 0。
+
 **没做**：手机页签渐隐、游戏内页（`.ar/.mr`）右侧细线表格卡化；「档案页 / 对局室」是否就是用户说的那两页待确认（若不是，按用户指的页再收）。
 
 ## License

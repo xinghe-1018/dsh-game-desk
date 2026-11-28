@@ -613,3 +613,10 @@ body.is-detail .cases { padding-left: 10px; padding-right: 10px; }
   .roombar .rb-chips { display: none; }
   .roombar .rb-state { -webkit-line-clamp: 2; }
 }
+
+/* 详细页的主操作放在顶部工具条最右：卡片不再一键开局，进来就能看到「开这一局 / 继续这一局」 */
+.dossier-tools .primary.sm {
+  padding: 6px 18px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}

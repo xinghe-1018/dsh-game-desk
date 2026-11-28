@@ -179,7 +179,7 @@ export function createListview(deps) {
         var tk = String(c.genre || '').toLowerCase()
         var tcls = c.kind === 'pack' ? ' is-pack' : (tk === 'horror' ? ' is-hor' : (tk === 'emotion' || tk === 'drama' || tk === 'comedy' ? ' is-emo' : ' is-ded'))
         var ttxt = c.kind === 'pack' ? (c.imported ? '导入' : '资料夹') : genreOf(c)
-        return '<button class="case' + (on ? ' is-on' : '') + '" data-folder="' + esc(c.folder) + '" type="button" aria-label="打开本子：' + esc(c.title) + '">' +
+        return '<button class="case' + (on ? ' is-on' : '') + '" data-folder="' + esc(c.folder) + '" type="button" aria-label="打开案卷：' + esc(c.title) + '">' +
           '<span class="case-no"><i class="cn-k">CASE </i>' + esc(caseNo(c, state.root, state.cases)) + '</span>' +
           '<span class="case-tag' + tcls + '">' + esc(ttxt) + '</span>' +
           '<span class="case-body"><span class="case-title">' + esc(c.title) + '</span>' +
@@ -188,10 +188,9 @@ export function createListview(deps) {
           '<span class="badge ' + (c.kind === 'pack' ? 'badge-pack' : (c.imported ? 'badge-import' : 'badge-case')) + '">' + (c.kind === 'pack' ? '资料夹' : (c.imported ? '导入本' : '本子')) + '</span>' +
           scanBadge(c) + packTags(c) +
           esc(metaLine(c)) + (c.duration ? ' · ' + esc(c.duration) : '') + (ts ? ' · 对局中' : '') + '</span></span>' +
-          '<span class="case-acts">' +
-            '<span class="cc-btn is-primary" data-act="open" role="button" tabindex="-1">' + (ts ? '继续这一局' : '开这一局') + '</span>' +
-            '<span class="cc-btn" data-act="detail" role="button" tabindex="-1">详情</span>' +
-          '</span>' +
+          // 整张卡只做一件事：进详细页（用户 2026-11-29：点卡片就该直接看案卷，
+          // 不要像以前那样一颗「开这一局」把人直接甩进对局室）。开局动作留在详细页里。
+          '<span class="case-go">' + (c.kind === 'pack' ? '打开资料夹' : '打开案卷') + '<i aria-hidden="true">›</i></span>' +
           '</button>'
       }).join('')
     }
@@ -202,11 +201,8 @@ export function createListview(deps) {
     $('dirpath').title = state.root
     Array.prototype.forEach.call(box.querySelectorAll('.case'), function (el) {
       el.addEventListener('click', function (ev) {
-        var folder = el.getAttribute('data-folder')
-        var hit = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null
-        // 卡片里的「开这一局」= 选中这本 + 直接展开对局室；其余位置（含「详情」）都是打开档案页
-        if (hit && hit.getAttribute('data-act') === 'open') { select(folder, 'open'); return }
-        select(folder)
+        // 整张卡都是「打开详细页」；开局从详细页的「开这一局 / 继续这一局」走
+        select(el.getAttribute('data-folder'))
       })
     })
     // 重画完把滚动位置放回去（搜索时列表在脚下重组，视口不能跳回顶部）

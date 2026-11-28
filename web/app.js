@@ -442,8 +442,8 @@ import { createPackDossier } from './lib/packdossier.js'
   })
 
   // ---------- 选中 ----------
-  // then='open'：档案页画完立刻替用户点一次「开这一局」（书库卡片上的主按钮用）。
-  function select(folder, then) {
+  // 卡片/深链一律只做一件事：打开详细页。开局由详细页的「开这一局 / 继续这一局」触发。
+  function select(folder) {
     var hit = state.cases.filter(function (c) { return c.folder === folder })[0]
     if (!hit) return
     state.active = hit
@@ -459,10 +459,6 @@ import { createPackDossier } from './lib/packdossier.js'
         if (!j || !j.ok) throw new Error((j && j.error) || '读取失败')
         if (j.case.kind === 'pack') renderPack(j.case)
         else renderCase(j.case)
-        if (then === 'open') {
-          var ob = $('btn-open')
-          if (ob) ob.click()
-        }
       })
       .catch(function (e) { toast('读不出这本：' + e.message) })
   }

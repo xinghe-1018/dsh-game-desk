@@ -287,6 +287,7 @@ export function createPackDossier(deps) {
           '<div class="dossier-tools">' +
             '<button class="ghost sm" id="btn-case-file" type="button" title="复制这一本 case.yml 的路径">复制路径</button>' +
             '<button class="ghost sm" id="btn-open-dir" type="button" title="在文件管理器里打开这一本的文件夹">打开文件夹</button>' +
+            '<button class="primary sm" id="btn-open" type="button">开这一局</button>' +
           '</div>' +
         '</div>' +
         '<div class="eyebrow">case ' + esc(caseNo(c, state.root, state.cases)) + (c.victim ? ' · 死者 ' + esc(c.victim) : '') + (imported ? ' · 导入本' : '') + '</div>' +
@@ -299,9 +300,6 @@ export function createPackDossier(deps) {
         (c.brief && c.brief.indexOf('（原文没有') !== 0 ? '<div class="brief"><div class="brief-k">引子</div>' + esc(c.brief) + '</div>' : '') +
         (seats ? '<div class="seats"><div class="seats-k">座位</div><div class="seat-row">' + seats + '</div></div>' : '') +
         sourceSections +
-        '<div class="actions">' +
-          '<button class="primary" id="btn-open" type="button">开这一局</button>' +
-        '</div>' +
         '<p class="hint">在这一页铺开对局室：座位、正文、线索、笔记都在这里，不跳去会话；「交给 AI 主持」也在这儿开局。</p>' +
       '</div>'
     var ts = tableSave(c)
@@ -406,6 +404,7 @@ export function createPackDossier(deps) {
           '<div class="dossier-tools">' +
             '<button class="ghost sm" id="btn-copy-path" type="button" title="复制这一本的路径">复制路径</button>' +
             '<button class="ghost sm" id="btn-open-dir" type="button" title="在文件管理器里打开这一本的文件夹">打开文件夹</button>' +
+            '<button class="primary sm" id="btn-open" type="button">开这一局</button>' +
           '</div>' +
         '</div>' +
         '<div class="eyebrow">pack · ' + (c.players ? esc(playersText(c.players)) + '本 · ' : '') + c.files.length + ' 个文件</div>' +
@@ -423,7 +422,6 @@ export function createPackDossier(deps) {
           '<div class="screen-body">正在体检这本…</div></div>' +
         textSection + sections +
         '<div class="actions">' +
-          '<button class="primary" id="btn-open" type="button">开这一局</button>' +
           '<button class="ghost" id="btn-extract" type="button">' + (c.hasText ? '重新抽出文字' : '抽出文字') + '</button>' +
         '</div>' +
         '<p class="hint">资料夹本没有结构化档案：「开这一局」把原件摊在对局室里 —— 先读手册，再按座位发人物剧本和线索。原文优先于模型常识。</p>' +

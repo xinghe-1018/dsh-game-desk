@@ -755,7 +755,7 @@ body:not(.is-detail) .case {
   grid-template-areas:
     "no tag"
     "body body"
-    "acts acts";
+    "go go";
   gap: 0 10px;
   padding: 16px 18px 15px;
   border: 1px solid var(--rule);
@@ -798,10 +798,24 @@ body:not(.is-detail) .case-brief {
 }
 body:not(.is-detail) .case-meta { margin-top: 10px; font-size: 11.5px; color: var(--muted); }
 
-body:not(.is-detail) .case-acts { grid-area: acts; display: flex; gap: 8px; margin-top: 14px; }
+/* 整张卡只通向详细页：右下角一行安静的指向，不再放「开这一局 / 详情」两颗按钮 */
+body:not(.is-detail) .case-go {
+  grid-area: go;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  transition: color 0.16s ease;
+}
+body:not(.is-detail) .case-go i { font-style: normal; font-size: 14px; line-height: 1; transform: translateY(-0.5px); }
+body:not(.is-detail) .case:hover .case-go { color: var(--accent); }
 
 /* 列表（档案页左栏）里不出现卡片专属的行；网格里反过来把列表的序号前缀展开 */
-.case-tag, .case-brief, .case-acts { display: none; }
+.case-tag, .case-brief, .case-acts, .case-go { display: none; }
 body.is-detail .case-no .cn-k { display: none; }
 
 .cc-btn {
