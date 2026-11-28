@@ -1564,6 +1564,30 @@ web/*.css            1762 行（style 721 / library 670 / arcade 213 / table 158
 - **实测**（Edge headless + CDP，mock `/game-desk/api/*` 假数据让书库真渲染）：5 组件全 define；点新建本 dialog open 且主线程活；sl-select 真实鼠标点选触发 sl-change（合成 `.click()` 不触发，须 `Input.dispatchMouseEvent`）；模态内表单 select 下拉不被 inert/不裁剪，选恐怖 genre='horror'；toast 走 `window.GameDeskBridge.toast` 出 sl-alert。截图 `~/.dsh/tmp/gd-verify/{shell-data,lib-dropdown,dialog-form,dialog-dropdown}.png`。
 - **没做、留给下一轮**：局域网/房间设置/游戏厅导入 sheet 里的原生 select（l-enable/t-enable/r-mode/a-scheme）保留原生；12 处 `window.confirm`（多为破坏性守卫）保留原生，未转异步 sl-dialog confirm（风险高）。
 
+## 内页收口：档案页 / 对局室 / 游戏厅 / 游戏内页（2026-11-29）
+
+用户反馈（m00490）：「读这个文件夹，把该做的做掉，另外现在做的这个新前端，点一下里面的按钮就变成旧的前端了」。
+
+**不是切页 bug，是上一轮只改了壳**。2026-11-27 那轮把书库首页换成卡片网格、顶栏与对话框换 Shoelace，但点「详情」「开这一局」「游戏厅」之后的四个视图从没被迁移：档案页 `.dossier`（web/lib/packdossier.js:281/396 两处 innerHTML）、对局室 `.tbl`（web/table.js:186 外壳、:508 座位、:552 页签）、游戏厅 `.modes`（web/arcade.css）、游戏内页 `.ar/.mr`（web/arcade.js + web/arcade.css）还是旧规则——2px 直角、细线表格、红色主按钮。于是每点一次进内页，观感就退回旧前端。
+
+**做法**：不动原有 CSS，新建 `web/archive-ui.css`（约 15KB）作为最后加载的覆盖层，`web/index.html` 在 `shoelace-theme.css` 之后引它。全部选择器与旧规则同级或更高，靠顺序取胜；原文件仍可单独演进。
+
+- 面：卡片 = `--card` + 1px `--rule` + 6px 圆角 + 很浅的纸影；页签收成一颗胶囊里的分段控件（`is-on` 墨色填充），与顶栏「剧本杀 / 游戏厅」同一语言。
+- 字：标题 `clamp(30px, 3.2vw, 44px)`；CASE 编号、`.tbl-k` 眉题保持等宽 + 印泥红；类型签仍是方框印章。
+- 动作：`.primary` 全局改松绿实心胶囊（`--accent`），`.ghost` 胶囊细边；印泥红只留给 CASE 编号、类型签、警示与破坏性动作。
+- 重点补的两处：`.ar-go .primary`（0,2,0）会压过全局 `.primary`，单独再写一条；暗色下松绿是浅色（`#86ab98`），`html[data-theme="dark"] .primary` 的文字改 `#14110a`，否则白字压浅绿几乎看不见。
+- 对局室正文档：`#tbl-body` 由细线表格改成档案卡（内边距 22–24px，`.tbl-page.is-wide` 时 14px），聊天、线索、笔记、流程卡、主持稿、表格、白板、锁定卡一起卡化；聊天区只有一句提示时高度收到 22vh，不再撑满一屏。
+
+**实测**（Edge headless 直打 `http://127.0.0.1:54595/game-desk/app/`，1440×900 与 390×844）：
+
+- 游戏内页主按钮计算样式：`background rgb(31, 61, 52)` / `color rgb(247, 242, 230)` / `border-radius 999px` / 高 40px；暗色下 `color rgb(20, 17, 10)`。
+- 七个玩法（海龟汤 / 侦探推理 / 密室逃脱 / 剧本杀 / 时间循环 / 王国议会 / 单人跑团）全部能开、能关，`.ar` 渲染正常。
+- 横向溢出扫描：书库、档案页、对局室六个页签（人物剧本 / 流程 / 白板 / 表格 / 资料 / 对话）、游戏厅、七个玩法，桌面与手机 `scrollWidth ≤ innerWidth` 全部通过；`pageerror` 0（只有 favicon 404）。
+- 功能 smoke：搜索过滤 1 条；档案标题「拾光照相馆」；菜单「上一幕」→第 2 幕、「切主持视角」→主持视角；收桌回到书库；游戏厅开合；新建对话框 open true/false。
+- 截图 `~/.dsh/tmp/gd-new/`：01-dossier / 02-table / 03-roles / 04-flow / 05-board / 06-grids / 07-files / 08-menu / 09-arcade / 10-dark-dossier / 11-dark-table / 12-mobile-dossier / 13-mobile-table / 14-soup / 15-pack-dossier / 16-arcade-import / 17-dark-soup / 18-mobile-soup / 19-host-mode / 20-arcade-after，以及 arcade-1…7 七个玩法。
+
+**没做、留给下一轮**：线索栏仍是 6 张等高「未发」卡（可压成一条进度 + 可点小格）；手机房间条与座位区未折叠；手机页签没有渐隐/箭头提示；游戏内页右侧「季度账本 / 顾问信任」等表格仍是细线表格，只做了卡片包边。
+
 ## License
 
 MIT © 2026 xinghe。本仓库只包含插件代码与文档；剧本杀本子（`case.yml`、PDF、线索图）各自的版权归原作者，不入库。

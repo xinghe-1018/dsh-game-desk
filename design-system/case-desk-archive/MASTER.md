@@ -29,10 +29,13 @@
 - 弹层：Shoelace sl-dialog，面板 --card，细边框 + 纸感阴影。
 - 提示：Shoelace sl-alert toast（底部居中），sl-tooltip（顶栏/书库工具）。
 
+## 覆盖层
+档案页 / 对局室 / 游戏厅 / 游戏内页由 `web/archive-ui.css` 收口：它在 `shoelace-theme.css` 之后加载，只叠加、不改原 CSS 文件。规则与旧样式同级或更高，靠加载顺序取胜；主操作统一为松绿胶囊，印泥红只留给 CASE 编号、类型签、警示与破坏性动作。
+
 ## Shoelace 集成
-- vendor：web/vendor/shoelace/dist/（本地，经插件 /app/<path> 静态服务）。
+- vendor：web/vendor/shoelace/cdn/（本地 cdn 构建，经插件 /app/<path> 静态服务；dist 构建的 chunk 带裸 lit specifier，不要换）。
 - 主题桥：web/shoelace-theme.css 把 Shoelace 令牌映射到本案卷台色板（亮/暗）。
-- 交互替换：toast→sl-alert；5 个 .sheet→sl-dialog；window.confirm→异步 sl-dialog；#lib select→sl-select；tbl-menu→sl-dropdown；工具按钮→sl-tooltip。
+- 交互替换：toast→sl-alert；5 个 .sheet→sl-dialog；#lib 与新建本表单→sl-select；顶栏与书库工具按钮→sl-tooltip。对局室菜单 `#tbl-menu` 仍是页面内自绘弹层（保留既有键盘与聚焦逻辑，未换 sl-dropdown）；12 处 `window.confirm` 保留原生。
 
 ## 证据
 方向小样：E:/DSH-Offload/04-scratch/game-desk-redesign/{a,b,c}.png（用户选 A）。

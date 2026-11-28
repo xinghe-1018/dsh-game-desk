@@ -1,0 +1,506 @@
+/* 案卷台 · 内页收口（2026-11-29）
+ * 书库首页换卡片网格之后，点进「详情 / 开这一局 / 游戏厅」仍是旧样式（细线表格、2px 直角、
+ * 等宽标签），一眼就像退回了旧前端。这一层把档案页、对局室、游戏厅接到同一套纸墨档案语言：
+ *   - 面：卡片 = --card + 1px --rule + 6px 圆角 + 一层很浅的纸影
+ *   - 字：正文 --serif（系统黑体）/ 小标签等宽 --mono，字距收到 .1em
+ *   - 动作：主操作 = 松绿实心胶囊；印泥红只留给 CASE 编号、类型签、警示与破坏性动作
+ *   - 交互：页签收成一颗胶囊里的分段控件，和顶栏「剧本杀 / 游戏厅」同一语言
+ * 只叠加、不改原文件里的规则；所有选择器与旧规则同级或更高，靠加载顺序取胜。
+ */
+
+/* ===== 0. 全局按钮语言 ===== */
+.primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #f7f2e6;
+  border-radius: 999px;
+  padding: 9px 20px;
+  letter-spacing: 0.01em;
+  box-shadow: 0 2px 10px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.primary:hover { filter: brightness(1.07); }
+.ghost { border-radius: 999px; }
+.ghost.sm, .primary.sm { border-radius: 999px; }
+
+/* ===== 1. 档案页（.dossier） ===== */
+.dossier { padding: 32px 44px 56px; }
+.dossier-inner { max-width: 880px; }
+
+.backlink {
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: 7px 14px;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.backlink:hover { background: var(--paper-2); color: var(--ink); }
+
+.eyebrow { font-size: 10px; letter-spacing: 0.14em; }
+.title {
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  margin: 12px 0 8px;
+}
+.tags { gap: 7px; margin: 6px 0 24px; }
+.tag {
+  border-radius: 3px;
+  border-color: var(--rule);
+  color: var(--ink-2);
+  background: transparent;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  background: none;
+  border: 0;
+  margin: 0 0 26px;
+}
+.fact {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 12px 14px 13px;
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.fact span { font-size: 9.5px; letter-spacing: 0.1em; margin-bottom: 4px; }
+.fact strong { font-size: 20px; letter-spacing: 0; }
+
+.brief {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--stamp);
+  border-radius: 6px;
+  padding: 16px 20px 18px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.brief-k { color: var(--stamp); letter-spacing: 0.12em; margin-bottom: 8px; }
+
+.seats-k, .files-k { letter-spacing: 0.12em; }
+.seat {
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: 6px 12px;
+}
+.seat b { font-size: 13px; }
+.seat.is-human {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #f7f2e6;
+}
+.seat.is-human em { color: color-mix(in srgb, #f7f2e6 72%, transparent); }
+.seat.is-human b { color: #f7f2e6; }
+
+.actions { gap: 8px; }
+.actions .primary { padding: 11px 26px; font-size: 13.5px; }
+.actions .ghost {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--card);
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.hint { font-size: 12px; line-height: 1.8; }
+
+.files { margin: 0 0 24px; }
+.file {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  padding: 9px 12px;
+}
+.file:hover { background: var(--paper-2); border-color: var(--ink-2); }
+.file-kind { border-radius: 3px; }
+.thumb { border-radius: 4px; }
+.thumb img { border-radius: 3px; }
+
+.pack-note {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--rule);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.pack-note.is-ok { border-left-color: var(--accent); }
+.warn {
+  background: color-mix(in srgb, var(--stamp) 6%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--stamp) 26%, transparent);
+  border-radius: 6px;
+}
+.screen {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.check { border-radius: 4px; }
+.verdict { border-radius: 4px; }
+
+/* ===== 2. 对局室（.tbl） ===== */
+.tbl {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 16% 8%, rgba(169, 132, 60, 0.06), transparent 44%),
+    radial-gradient(circle at 84% 92%, rgba(31, 61, 52, 0.05), transparent 50%);
+}
+html[data-theme="dark"] .tbl {
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(201, 165, 94, 0.07), transparent 46%),
+    radial-gradient(circle at 84% 92%, rgba(134, 171, 152, 0.06), transparent 52%);
+}
+.tbl-page { max-width: 1280px; padding: 0 32px 56px; }
+.tbl-bar {
+  padding: 18px 0 14px;
+  gap: 14px;
+  background: transparent;
+}
+.tbl-id { gap: 10px; }
+.tbl-k { color: var(--stamp); font-size: 10px; letter-spacing: 0.14em; }
+.tbl-id b { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.tbl-clock {
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  padding: 5px 12px;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.tbl-tools .ghost { background: var(--card); }
+.tbl-menu-btn.is-open { background: var(--paper-2); }
+.tbl-pop { background: var(--card); }
+
+.tbl-grid { gap: 26px; padding-top: 22px; }
+.tbl-k2 { color: var(--stamp); letter-spacing: 0.12em; }
+
+/* 座位：一张一张的小卡 */
+.seatbtn {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 11px 12px;
+  margin-bottom: 7px;
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+.seatbtn:hover {
+  border-color: var(--ink-2);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -20px rgba(28, 24, 18, 0.55);
+}
+.seatbtn.is-on {
+  border-color: var(--accent);
+  background: var(--paper-3);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.seatbtn.is-mine { border-left: 3px solid var(--accent); }
+.seatbtn b { font-size: 14px; letter-spacing: 0; }
+.seat-mine { color: var(--muted); font-size: 9.5px; letter-spacing: 0.04em; }
+.seatbtn:hover .seat-mine { color: var(--stamp); }
+.seatbtn.is-on .seat-mine { color: var(--stamp); }
+
+/* 页签：一颗胶囊里的分段控件 */
+.tbl-tabs {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  margin: 0 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--card);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tbl-tabs::-webkit-scrollbar { display: none; }
+.tbl-tab {
+  border: 0;
+  border-radius: 999px;
+  margin: 0;
+  padding: 6px 14px;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.tbl-tab:hover { color: var(--ink); background: var(--paper-2); }
+.tbl-tab.is-on { color: var(--paper); background: var(--ink); }
+
+/* 正文面：一张档案卡 */
+#tbl-body {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 22px 24px 24px;
+  min-height: 460px;
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04), 0 20px 44px -40px rgba(28, 24, 18, 0.55);
+}
+.tbl-page.is-wide #tbl-body { padding: 14px; }
+
+.read { font-size: 14.5px; line-height: 1.95; }
+.readhint { font-family: var(--sans); font-size: 11.5px; line-height: 1.7; letter-spacing: 0; }
+.frame { border-radius: 4px; }
+
+/* 页内对局 */
+.chat-top { margin-bottom: 12px; }
+.chat {
+  background: var(--paper);
+  border: 1px solid var(--rule-soft);
+  border-radius: 6px;
+  padding: 14px 14px 4px;
+}
+/* 还没开场时别让空聊天框吃掉半屏 */
+.chat:has(> .readhint:only-child) { min-height: 22vh; max-height: 30vh; }
+.msg span { border-radius: 6px; }
+.msg-dm span { background: var(--card); border-color: var(--rule); }
+.msg-me b { color: var(--accent); }
+.msg-me span {
+  background: color-mix(in srgb, var(--accent) 8%, var(--paper));
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.chat-input textarea {
+  background: var(--paper);
+  border-radius: 6px;
+}
+.chat-input .primary { padding: 9px 18px; }
+
+/* 右栏：线索、笔记 */
+.clue-deck { gap: 8px; }
+.clue {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+.clue.is-open { border-color: var(--accent); background: var(--paper-3); }
+.clue b { color: var(--stamp); }
+.tbl-note {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.tbl-foot { letter-spacing: 0.04em; }
+
+/* 剧透锁 / 按幕剧本 / 流程 */
+.lockcard {
+  background: var(--card);
+  border-radius: 6px;
+  border-left: 3px solid var(--gold);
+}
+.actdoc-head { border-bottom: 1px solid var(--rule); }
+.actdoc-k { color: var(--stamp); }
+.pg img { border-radius: 4px; }
+.flow-card {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--rule);
+  border-radius: 6px;
+  background: var(--paper);
+}
+.flow-card.is-now {
+  border-left-color: var(--accent);
+  background: var(--paper-3);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.flow-final { border-left-color: var(--gold); }
+.flow-notes { border-left-color: var(--muted); }
+.flow-now { color: var(--accent); }
+
+/* 表格页签 */
+.gd-grid { border-radius: 6px; background: var(--paper); }
+.gd-grid th { background: var(--paper-2); }
+
+/* ===== 3. 游戏厅（.modes） ===== */
+.modes {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  background: none;
+  padding: 24px 32px 40px;
+}
+.mode-wrap { background: transparent; border-radius: 6px; }
+.mode {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  min-height: 168px;
+  padding: 18px 18px 16px;
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.mode:hover {
+  background: var(--card);
+  transform: translateY(-2px);
+  border-color: var(--rule);
+  box-shadow: 0 16px 30px -24px rgba(28, 24, 18, 0.6), 0 2px 0 rgba(28, 24, 18, 0.03);
+}
+.mode-no { color: var(--stamp); letter-spacing: 0.12em; }
+.mode-name { font-size: 21px; letter-spacing: -0.01em; }
+.mode-line { font-size: 12.5px; }
+.mode-tag { letter-spacing: 0.08em; }
+.mode.is-add { border-style: dashed; }
+.mode.is-content .mode-no { color: var(--gold); }
+.mode::after { color: var(--accent); }
+.howto { border-left: 1px solid var(--rule); background: linear-gradient(180deg, rgba(0, 0, 0, 0.012), transparent 200px); }
+.howto-ol li::marker { color: var(--stamp); }
+
+/* 房间条：单据条 */
+.roombar { background: color-mix(in srgb, var(--card) 60%, var(--paper)); }
+.roombar .rb-k {
+  border-radius: 999px;
+  border-color: var(--rule);
+  color: var(--stamp);
+  letter-spacing: 0.12em;
+  padding: 2px 8px;
+}
+.roombar .rb-chip { border-radius: 999px; background: var(--paper); }
+
+/* ===== 4. 暗色与窄屏 ===== */
+html[data-theme="dark"] .toast { background: var(--paper-3); color: var(--ink); }
+@media (max-width: 860px) {
+  .dossier { padding: 24px 20px 40px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .dossier { padding: 20px 16px 36px; }
+  .title { font-size: 28px; }
+  .tbl-page { padding: 0 14px 36px; }
+  .tbl-id b { font-size: 17px; }
+  .tbl-tabs { width: 100%; }
+  .tbl-tab { padding: 7px 12px; font-size: 12px; }
+  #tbl-body { padding: 16px 14px 18px; min-height: 380px; }
+  .modes { padding: 16px 14px 28px; gap: 10px; }
+  .mode { min-height: 150px; }
+}
+/* ===== 5. 游戏厅对局 / 材料局 / 开场进度 / 文件预览 ===== */
+.ar, .mr, .match { background-color: var(--paper); }
+.ar, .mr {
+  background-image:
+    radial-gradient(circle at 16% 8%, rgba(169, 132, 60, 0.06), transparent 44%),
+    radial-gradient(circle at 84% 92%, rgba(31, 61, 52, 0.05), transparent 50%);
+}
+html[data-theme="dark"] .ar,
+html[data-theme="dark"] .mr {
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(201, 165, 94, 0.07), transparent 46%),
+    radial-gradient(circle at 84% 92%, rgba(134, 171, 152, 0.06), transparent 52%);
+}
+.ar-page, .mr-page { max-width: 1080px; }
+.ar-bar, .mr-bar { padding: 16px 26px 13px; gap: 12px; }
+.ar-k, .mr-k { color: var(--stamp); letter-spacing: 0.14em; }
+.ar-bar h2 { font-size: 20px; letter-spacing: -0.01em; }
+.mr-title { font-size: 19px; letter-spacing: -0.01em; }
+.ar-log, .mr-log { padding: 22px 26px 10px; }
+.ar-eng {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 14px 18px;
+  box-shadow: 0 1px 0 rgba(28, 24, 18, 0.04);
+}
+.ar-me {
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 6px;
+}
+.ar-me b { color: var(--accent); }
+.ar-sys { background: var(--paper-2); border-left-color: var(--gold); border-radius: 6px; }
+.ar-dock, .mr-dock { background: transparent; border-top: 1px solid var(--rule); }
+.ar-in, .mr-form textarea {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.ar-in:focus, .mr-form textarea:focus { border-color: var(--accent); }
+.ar-chip, .mr-chip {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+}
+.ar-chip:hover, .mr-chip:hover { border-color: var(--accent); color: var(--accent); }
+.ar-chip.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--card);
+}
+.ar-side { background: var(--card); border-left: 1px solid var(--rule); }
+.ar-note { background: var(--paper); border-radius: 6px; }
+.ar-grid { border-radius: 6px; }
+.ar-clue.is-on { border-color: var(--gold); background: var(--paper); border-radius: 6px; }
+.ar-ending { border-radius: 6px; }
+.mr-text {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.mr-msg.is-me .mr-text {
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+  border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+.mr-msg.is-sys .mr-text { border-style: dashed; }
+
+/* 开场进度：一张「审理单」 */
+.match { background-image:
+  radial-gradient(circle at 18% 12%, rgba(169, 132, 60, 0.07), transparent 46%),
+  radial-gradient(circle at 82% 88%, rgba(31, 61, 52, 0.06), transparent 52%); }
+.match-page { padding: 30px 32px 56px; }
+.match-text {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.steps { gap: 8px; }
+.step {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.match-side { border-left: 1px solid var(--rule); }
+.match-next { border-top: 1px solid var(--rule-soft); }
+
+/* 文件预览与表单控件 */
+.viewer-body { border-radius: 8px; }
+.field input, .field select, #arcade-sheet .field textarea { border-radius: 6px; }
+.field sl-select::part(combobox) { border-radius: 6px; }
+.sheet-card, sl-dialog::part(panel) { border-radius: 10px; }
+
+/* 暗色：松绿是浅色，主按钮的文字要转深，否则糊成一片 */
+html[data-theme="dark"] .primary { color: #14110a; }
+html[data-theme="dark"] .seat.is-human { color: #14110a; }
+html[data-theme="dark"] .seat.is-human b,
+html[data-theme="dark"] .seat.is-human em { color: #14110a; }
+/* 游戏厅对局底栏的主按钮：旧规则 .ar-go .primary（0,2,0）比 .primary 更专一，这里同权重补一条 */
+.ar-go .primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: #f7f2e6;
+  padding: 9px 22px;
+  box-shadow: 0 2px 10px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.ar-go .primary:hover { filter: brightness(1.07); }
+.ar-go .primary:disabled { opacity: 0.55; filter: none; }
+.ar-go .primary.is-end {
+  background: transparent;
+  color: var(--stamp);
+  border-color: var(--stamp);
+  box-shadow: none;
+}
+html[data-theme="dark"] .ar-go .primary { color: #14110a; }
+html[data-theme="dark"] .ar-go .primary.is-end { color: var(--stamp); background: transparent; }
