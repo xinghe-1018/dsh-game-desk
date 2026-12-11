@@ -1,5 +1,8 @@
 # 案卷台 · dsh-game-desk
 
+[![npm](https://img.shields.io/npm/v/dsh-game-desk?color=a63a2b&label=npm)](https://www.npmjs.com/package/dsh-game-desk)
+[![npm downloads](https://img.shields.io/npm/dm/dsh-game-desk?color=a63a2b)](https://www.npmjs.com/package/dsh-game-desk)
+[![GitHub release](https://img.shields.io/github/v/release/xinghe-1018/dsh-game-desk?color=1a1710&label=release)](https://github.com/xinghe-1018/dsh-game-desk/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-a63a2b.svg)](LICENSE)
 [![dsh plugin](https://img.shields.io/badge/DSH-0.2.x-1a1710.svg)](package.json)
 
@@ -46,6 +49,19 @@
 ## 快速开始
 
 前置：**DSH 0.2.x**、Node ≥ 20。抽字与页图需要 Python（pypdf / PyMuPDF），OCR 与公网隧道可选，见「运行要求」。
+
+两种装法，选一种。
+
+**A. 从 npm 装**（只用、不改代码）：
+
+```bash
+cd ~/.dsh/profiles/desktop        # 你的 profile 目录
+pnpm add dsh-game-desk           # 或 npm i dsh-game-desk
+```
+
+再把 `dsh-game-desk` 写进该 profile `package.json` 的 `dsh.profile.bundles`，重启应用。
+
+**B. 源码 + link**（要改代码时）：
 
 ```bash
 git clone https://github.com/xinghe-1018/dsh-game-desk.git ~/.dsh/plugins/dsh-game-desk
