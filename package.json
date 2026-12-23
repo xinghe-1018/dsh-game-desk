@@ -40,7 +40,7 @@
     "trpg",
     "game"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "node": ">=20"
   }

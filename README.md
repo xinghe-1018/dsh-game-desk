@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/dsh-game-desk?color=a63a2b&label=npm)](https://www.npmjs.com/package/dsh-game-desk)
 [![npm downloads](https://img.shields.io/npm/dm/dsh-game-desk?color=a63a2b)](https://www.npmjs.com/package/dsh-game-desk)
 [![GitHub release](https://img.shields.io/github/v/release/xinghe-1018/dsh-game-desk?color=1a1710&label=release)](https://github.com/xinghe-1018/dsh-game-desk/releases)
-[![license: MIT](https://img.shields.io/badge/license-MIT-a63a2b.svg)](LICENSE)
+[![license: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-a63a2b.svg)](LICENSE)
 [![dsh plugin](https://img.shields.io/badge/DSH-0.2.x-1a1710.svg)](package.json)
 
 一个 [DeepSeek Harness](https://github.com/deepseek-ai) 插件：把**剧本杀**和**游戏厅**搬进左侧入口栏。
@@ -196,4 +196,6 @@ Python 默认在 PATH 里找；OCR 用的 venv 路径按本机约定探测，不
 
 ## License
 
-MIT © 2026 xinghe。插件代码与文档可自由使用；剧本杀本子（`case.yml`、PDF、线索图）版权归各自作者，不入库。
+MITNC-1.0（MIT + NO CLAUDE）© 2026 xinghe。除 Anthropic, PBC 及其关联方等「除外方」外，插件代码与文档按 MIT 风格条款使用、修改、分发与商用；对除外方不授予任何权利，并保留文本与数据挖掘权。完整条款见 [LICENSE](LICENSE)。
+
+剧本杀本子（`case.yml`、PDF、线索图）版权归各自作者，不入库；第三方依赖（含 `web/vendor/shoelace`）保留各自的原许可证。

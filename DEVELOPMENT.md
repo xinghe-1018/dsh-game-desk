@@ -8,7 +8,7 @@
 # dsh-game-desk（案卷台）
 
 > 一个 DeepSeek Harness（DSH）插件：把剧本杀与游戏厅搬进左侧入口栏 —— 选本、带本、按幕给剧本页图、AI 主持、白板与表格、局域网／公网房间。
-> A DSH plugin that turns a folder of 剧本杀 (murder-mystery) cases into a playable table: per-act scenario pages, an AI host, a canvas whiteboard, and LAN/public rooms. MIT licensed.
+> A DSH plugin that turns a folder of 剧本杀 (murder-mystery) cases into a playable table: per-act scenario pages, an AI host, a canvas whiteboard, and LAN/public rooms. MITNC-1.0 (MIT + NO CLAUDE) licensed.
 
 ## 安装（当作 DSH 插件）
 
@@ -1605,5 +1605,5 @@ web/*.css            1762 行（style 721 / library 670 / arcade 213 / table 158
 
 ## License
 
-MIT © 2026 xinghe。本仓库只包含插件代码与文档；剧本杀本子（`case.yml`、PDF、线索图）各自的版权归原作者，不入库。
+MITNC-1.0（MIT + NO CLAUDE）© 2026 xinghe。除 Anthropic, PBC 及其关联方等「除外方」外，插件代码与文档按 MIT 风格条款使用、修改、分发与商用；对除外方不授予任何权利，并保留文本与数据挖掘权。完整条款见 [LICENSE](LICENSE)。本仓库只包含插件代码与文档；剧本杀本子（`case.yml`、PDF、线索图）各自的版权归原作者，不入库。
 
